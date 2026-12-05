@@ -131,8 +131,6 @@ function parseSrtTimeToSec(tStr) {
   const m = tStr.match(/(\d{2}):(\d{2}):(\d{2})[,.](\d{3})/);
   return m ? (+m[1]) * 3600 + (+m[2]) * 60 + (+m[3]) + (+m[4]) / 1000 : 0;
 }
-
-// ================= មុខងារទី ១៖ បកប្រែវីដេអូជាសំឡេងខ្មែរស្វ័យប្រវត្តិ =================
 app.post('/api/auto-dub', upload.single('video'), async (req, res) => {
   try {
     if (!req.file) return res.json({ success: false, error: 'សូមជ្រើសរើសវីដេអូជាមុនសិន!' });
@@ -175,9 +173,7 @@ async function runAutoVideoDub(jobId, inputPath, apiKeys) {
       const chunkBase64 = fs.readFileSync(chunkFiles[cIdx]).toString('base64');
       const offsetSec = cIdx * 480;
 
-      const prompt = `ស្តាប់សំឡេងក្នុងឯកសារនេះ រួចបកប្រែការសន្ទនាទាំងអស់ទៅជាភាសាខ្មែរនិយាយធម្មជាតិ រស់រវើក និងត្រឹមត្រូវតាមអក្ខរាវិរុទ្ធក្នុងទម្រង់ SRT។
-សម្គាល់ភេទអ្នកនិយាយនៅខាងមុខអត្ថបទនីមួយៗដោយប្រើ [F] សម្រាប់ស្រី/ក្មេង ឬ [M] សម្រាប់ប្រុស។
-ផ្តល់តែទម្រង់ SRT សុទ្ធប៉ុណ្ណោះ កុំសរសេរពាក្យពន្យល់ផ្សេងទៀត។`;
+      const prompt = 'ស្តាប់សំឡេងក្នុងឯកសារនេះ រួចបកប្រែការសន្ទនាទាំងអស់ទៅជាភាសាខ្មែរនិយាយធម្មជាតិ រស់រវើក និងត្រឹមត្រូវតាមអក្ខរាវិរុទ្ធក្នុងទម្រង់ SRT។ សម្គាល់ភេទអ្នកនិយាយនៅខាងមុខអត្ថបទនីមួយៗដោយប្រើ [F] សម្រាប់ស្រី/ក្មេង ឬ [M] សម្រាប់ប្រុស។ ផ្តល់តែទម្រង់ SRT សុទ្ធប៉ុណ្ណោះ។';
 
       const rawText = await callGeminiWithFallback([{ text: prompt }, { inlineData: { mimeType: 'audio/mp3', data: chunkBase64 } }], apiKeys);
       const cleanText = rawText.replace(/```srt|```/g, '').trim();
@@ -242,7 +238,6 @@ async function runAutoVideoDub(jobId, inputPath, apiKeys) {
   }
 }
 
-// ================= មុខងារទី ២៖ ស្តាប់សំឡេងចិន/អង់គ្លេស បកប្រែចំៗជាខ្មែរ =================
 app.post('/api/live-interpret', upload.single('audio'), async (req, res) => {
   const workDir = path.join(workRoot, 'live_' + Date.now());
   try {
@@ -253,7 +248,6 @@ app.post('/api/live-interpret', upload.single('audio'), async (req, res) => {
     try { parsedKeys = req.body.apiKeys ? JSON.parse(req.body.apiKeys) : []; } catch (e) {}
     const voiceType = req.body.voiceType || 'female';
 
-    // ពង្រីកកម្រិតសំឡេងដែលថតពីចម្ងាយ (loudnorm + highpass កាត់សំឡេងរំខាន) ដើម្បីឱ្យ AI ស្តាប់ច្បាស់
     const enhancedMp3 = path.join(workDir, 'enhanced.mp3');
     await execFileAsync('ffmpeg', [
       '-y', '-threads', '1', '-i', req.file.path,
@@ -262,17 +256,7 @@ app.post('/api/live-interpret', upload.single('audio'), async (req, res) => {
     ], { timeout: 60000 });
 
     const audioBase64 = fs.readFileSync(enhancedMp3).toString('base64');
-
-    const prompt = `អ្នកគឺជាអ្នកបកប្រែផ្ទាល់មាត់ (Live Interpreter) កម្រិតអាជីព។
-សូមស្តាប់សំឡេងនិយាយជាភាសាចិន (Mandarin/Cantonese) ឬភាសាអង់គ្លេសក្នុងឯកសារសំឡេងនេះ ទោះជាសំឡេងតិច ឬនៅឆ្ងាយបន្តិចក៏ដោយ រួចបកប្រែចំៗន័យពិតប្រាកដទៅជាភាសាខ្មែរធម្មជាតិ ត្រឹមត្រូវ មិនឱ្យខុសន័យដើមឡើយ។
-
-ឆ្លើយតបជា JSON សុទ្ធតាមទម្រង់ខាងក្រោម៖
-{
-  "detectedLang": "ភាសាចិន ឬ ភាសាអង់គ្លេស",
-  "sourceText": "អត្ថបទដើមដែលស្តាប់ឮ",
-  "khmerText": "អត្ថបទបកប្រែជាភាសាខ្មែរច្បាស់លាស់"
-}
-ប្រសិនបើគ្មានសំឡេងមនុស្សនិយាយទេ សូមដាក់ "khmerText": ""។`;
+    const prompt = 'ស្តាប់សំឡេងនិយាយជាភាសាចិន ឬភាសាអង់គ្លេសក្នុងឯកសារសំឡេងនេះ រួចបកប្រែចំៗន័យពិតប្រាកដទៅជាភាសាខ្មែរធម្មជាតិ ត្រឹមត្រូវ។ ឆ្លើយតបជា JSON សុទ្ធ៖ {"detectedLang":"ភាសាចិន ឬ អង់គ្លេស","sourceText":"អត្ថបទដើម","khmerText":"អត្ថបទបកប្រែខ្មែរ"}។ បើគ្មានសំឡេងនិយាយ សូមដាក់ "khmerText": ""។';
 
     const rawText = await callGeminiWithFallback(
       [{ text: prompt }, { inlineData: { mimeType: 'audio/mp3', data: audioBase64 } }],
@@ -305,8 +289,8 @@ app.post('/api/live-interpret', upload.single('audio'), async (req, res) => {
     if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
     if (fs.existsSync(workDir)) fs.rmSync(workDir, { recursive: true, force: true });
   }
-}
+});
 
 app.get('/', (req, res) => res.sendFile(path.join(publicDir, 'index.html')));
 app.listen(PORT, '0.0.0.0', () => console.log(`sovan translat Khmer running on port ${PORT}`));
-    
+                                          
