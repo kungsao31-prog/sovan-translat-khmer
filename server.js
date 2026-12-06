@@ -116,7 +116,6 @@ async function synthesizeMultiLangTTS(text, langCode, voiceType, outPath) {
   return false;
 }
 
-// បកប្រែឆ្លងឆ្លើយ ២ ផ្លូវអូតូ ១០០% (បរទេស -> ខ្មែរ | ខ្មែរ -> ភាសាបរទេសដែលគូសន្ទនានិយាយ)
 app.post('/api/live-interpret', upload.single('audio'), async (req, res) => {
   const audioPath = req.file?.path;
   const outMp3 = audioPath ? audioPath + '_reply.mp3' : null;
@@ -133,11 +132,11 @@ app.post('/api/live-interpret', upload.single('audio'), async (req, res) => {
     const audioBase64 = fs.readFileSync(audioPath).toString('base64');
     const mimeType = req.file.mimetype || 'audio/webm';
 
-    const prompt = `អ្នកគឺជាអ្នកបកប្រែផ្ទាល់ ២ ផ្លូវដ៏ឆ្លាតវៃរវាង «ភាសាខ្មែរ (km)» និង «${partnerLangName} (${partnerLangCode})»។
-សូមស្តាប់សំឡេងក្នុង Audio នេះយ៉ាងយកចិត្តទុកដាក់៖
-1. បើមិនមានសំឡេងមនុស្សនិយាយច្បាស់ ឬមានតែសំឡេងរំខាន សូមឆ្លើយតែ JSON: {"empty": true}
-2. បើអ្នកនិយាយជា **ភាសាខ្មែរ (km)**៖ សូមបកប្រែអត្ថន័យនោះទៅជា **${partnerLangName}** (targetLangCode: "${partnerLangCode}") ឱ្យបានធម្មជាតិបំផុត។
-3. បើអ្នកនិយាយជា **ភាសាបរទេសណាមួយ** (ឧទាហរណ៍៖ ចិន zh, អង់គ្លេស en, ថៃ th, វៀតណាម vi, កូរ៉េ ko, ជប៉ុន ja...) ដែលមិនមែនជាភាសាខ្មែរ៖ សូមចាប់យកកូដភាសាពិតប្រាកដរបស់គេ (detectedCode) ហើយបកប្រែអត្ថន័យនោះទៅជា **ភាសាខ្មែរ (km)** (targetLangCode: "km") ឱ្យបានធម្មជាតិបំផុត។
+    const prompt = `អ្នកគឺជាអ្នកបកប្រែផ្ទាល់ ២ ផ្លូវរវាង «ភាសាខ្មែរ (km)» និង «${partnerLangName} (${partnerLangCode})»។
+សូមស្តាប់សំឡេងក្នុង Audio នេះ (សូម្បីតែពាក្យខ្លីៗ ១ ឬ ២ ម៉ាត់ ដូចជា "សួស្តី", "បាទ", "ចាស", "អរគុណ", "Hello", "你好" ក៏ត្រូវតែបកប្រែដែរ)៖
+- ប្រសិនបើមានតែភាពស្ងាត់ឈឹង ឬខ្យល់បក់គ្មានមនុស្សនិយាយសោះ ទើបឆ្លើយ {"empty": true}
+- បើអ្នកនិយាយជា **ភាសាខ្មែរ (km)**៖ សូមសរសេរអត្ថបទខ្មែរដែលស្តាប់ឮក្នុង "sourceText" រួចបកប្រែទៅជា **${partnerLangName}** (targetLangCode: "${partnerLangCode}") ក្នុង "translatedText"។
+- បើអ្នកនិយាយជា **ភាសាបរទេសណាមួយ** (ចិន zh, អង់គ្លេស en, ថៃ th, វៀតណាម vi, កូរ៉េ ko, ជប៉ុន ja...)៖ សូមចាប់យកកូដភាសាពិតប្រាកដក្នុង "detectedCode" ហើយបកប្រែទៅជា **ភាសាខ្មែរ (km)** (targetLangCode: "km") ក្នុង "translatedText"។
 
 ឆ្លើយតបតែ JSON សុទ្ធតាមទម្រង់នេះប៉ុណ្ណោះ៖
 {
@@ -145,8 +144,8 @@ app.post('/api/live-interpret', upload.single('audio'), async (req, res) => {
   "detectedCode": "km ឬ zh ឬ en ឬ th...",
   "detectedLang": "ឈ្មោះភាសាដែលស្តាប់ឮ",
   "targetLangCode": "km ឬ ${partnerLangCode}",
-  "sourceText": "អត្ថបទដើមដែលស្តាប់ឮ",
-  "translatedText": "អត្ថបទដែលបានបកប្រែរួច"
+  "sourceText": "ពាក្យដើមដែលស្តាប់ឮ",
+  "translatedText": "ពាក្យដែលបានបកប្រែរួច"
 }`;
 
     const raw = await callGemini([{ text: prompt }, { inlineData: { mimeType, data: audioBase64 } }], apiKeys);
@@ -184,7 +183,6 @@ app.post('/api/live-interpret', upload.single('audio'), async (req, res) => {
   }
 });
 
-// បកប្រែវីដេអូអូតូ
 app.post('/api/auto-dub', upload.single('video'), async (req, res) => {
   try {
     if (!req.file) return res.json({ success: false, error: 'សូមជ្រើសរើសវីដេអូជាមុនសិន!' });
@@ -238,4 +236,3 @@ app.get('/api/status/:id', (req, res) => {
 
 app.get('*', (req, res) => res.sendFile(path.join(publicDir, 'index.html')));
 app.listen(PORT, '0.0.0.0', () => console.log(`sovan translat Khmer running on ${PORT}`));
-        
