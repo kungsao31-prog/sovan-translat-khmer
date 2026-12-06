@@ -33,17 +33,26 @@
     .lang-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .chip { background: #070d19; border: 1px solid #334155; color: #cbd5e1; padding: 8px 4px; border-radius: 10px; font-size: 12px; font-weight: 700; text-align: center; cursor: pointer; }
     .chip.active { background: linear-gradient(135deg, #0284c7, #0369a1); border-color: #38bdf8; color: #ffffff; }
-    .chat-box { flex: 1; background: #0f172a; border: 1px solid #1e293b; border-radius: 16px; padding: 11px; display: flex; flex-direction: column; justify-content: space-between; min-height: 310px; }
-    .messages-list { flex: 1; overflow-y: auto; max-height: 290px; display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; }
-    .empty-hint { text-align: center; color: #64748b; font-size: 12px; margin: auto; padding: 16px; line-height: 1.6; }
-    .msg-item { background: #070d19; border: 1px solid #1e293b; border-radius: 13px; padding: 9px 11px; display: flex; align-items: flex-start; gap: 8px; }
+
+    /* Live Translation Spotlight Card */
+    .live-card { background: linear-gradient(135deg, #0b1324, #111c33); border: 1.5px solid #0284c7; border-radius: 16px; padding: 12px 13px; margin-bottom: 8px; }
+    .live-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .live-badge { font-size: 11px; font-weight: 700; color: #38bdf8; }
+    .replay-btn { background: #0284c7; border: none; color: #fff; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; cursor: pointer; display: none; }
+    .source-line { font-size: 14px; color: #cbd5e1; padding-bottom: 6px; border-bottom: 1px dashed #334155; margin-bottom: 6px; }
+    .target-line { font-size: 21px; font-weight: 700; color: #10b981; line-height: 1.4; }
+
+    .chat-box { flex: 1; background: #0f172a; border: 1px solid #1e293b; border-radius: 16px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; min-height: 220px; }
+    .messages-list { flex: 1; overflow-y: auto; max-height: 195px; display: flex; flex-direction: column; gap: 7px; padding-bottom: 6px; }
+    .empty-hint { text-align: center; color: #64748b; font-size: 12px; margin: auto; padding: 12px; line-height: 1.5; }
+    .msg-item { background: #070d19; border: 1px solid #1e293b; border-radius: 12px; padding: 8px 10px; display: flex; align-items: flex-start; gap: 8px; }
     .msg-item.partner { border-left: 4px solid #38bdf8; }
     .msg-item.khmer { border-left: 4px solid #10b981; }
     .msg-check { width: 18px; height: 18px; margin-top: 3px; accent-color: #e11d48; display: none; }
     .edit-mode .msg-check { display: block; }
-    .msg-dir { font-size: 11px; color: #94a3b8; margin-bottom: 2px; }
-    .msg-trans { font-size: 16px; font-weight: 700; color: #f8fafc; line-height: 1.4; }
-    .msg-orig { font-size: 12px; color: #94a3b8; margin-top: 3px; }
+    .msg-dir { font-size: 10px; color: #94a3b8; }
+    .msg-orig { font-size: 13px; color: #cbd5e1; margin-top: 2px; }
+    .msg-trans { font-size: 16px; font-weight: 700; color: #10b981; margin-top: 2px; }
     .bottom-dock { border-top: 1px solid #1e293b; padding-top: 9px; margin-top: 6px; }
     .mic-row { display: flex; align-items: center; gap: 8px; }
     .mic-btn { flex: 1; height: 52px; border-radius: 99px; border: none; background: linear-gradient(135deg, #0284c7, #10b981); color: #fff; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; }
@@ -113,12 +122,21 @@
         <button class="chip" data-code="ms" data-name="ភាសាម៉ាឡេស៊ី" onclick="pickLang(this)">🇲🇾 ម៉ាឡេស៊ី</button>
       </div>
     </div>
+
+    <!-- ប្រអប់បង្ហាញពាក្យបកប្រែភ្លាមៗ (ពាក្យដើម + អក្សរបកប្រែខាងក្រោម) -->
+    <div class="live-card">
+      <div class="live-top">
+        <span class="live-badge" id="liveDirBadge">📝 ប្រអប់ពាក្យបកប្រែភ្លាមៗ៖</span>
+        <button class="replay-btn" id="replayBtn" onclick="replayLastAudio()">🔊 ស្តាប់ម្តងទៀត</button>
+      </div>
+      <div class="source-line" id="liveSourceText">ពាក្យដើម៖ រង់ចាំការនិយាយ...</div>
+      <div class="target-line" id="liveTargetText">ពាក្យបកប្រែនឹងបង្ហាញ & និយាយនៅទីនេះ</div>
+    </div>
+
     <div class="chat-box" id="chatContainer">
       <div class="messages-list" id="messagesList">
         <div class="empty-hint" id="emptyHint">
-          ចុច <b>🎙️ ចាប់ផ្តើម Free talk</b> រួចនិយាយបានភ្លាម៖<br/>
-          • <b>គេនិយាយបរទេសមក</b> ➔ បកប្រែ & បញ្ចេញសំឡេងខ្មែរអូតូ<br/>
-          • <b>បងនិយាយខ្មែរទៅវិញ</b> ➔ បកប្រែ & បញ្ចេញសំឡេងបរទេសអូតូ
+          ប្រវត្តិសន្ទនានឹងរក្សាទុកនៅទីនេះ (ចុច ✏️ ខាងលើដើម្បីលុប)
         </div>
       </div>
       <div class="bottom-dock">
@@ -164,6 +182,7 @@
   let selectedCode = 'zh';
   let selectedName = 'ភាសាចិន (Chinese)';
   let isEditMode = false;
+  let lastAudioB64 = '';
 
   function pickLang(btn) {
     document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
@@ -234,13 +253,20 @@
     toggleEditMode(false);
   }
 
+  function replayLastAudio() {
+    if (!lastAudioB64) return;
+    const player = document.getElementById('replyAudioPlayer');
+    player.src = 'data:audio/mp3;base64,' + lastAudioB64;
+    player.play().catch(() => {});
+  }
+
   function appendChatBubble(isFromKhmer, dirLabel, translatedText, sourceText) {
     const hint = document.getElementById('emptyHint');
     if (hint) hint.style.display = 'none';
     const list = document.getElementById('messagesList');
     const div = document.createElement('div');
     div.className = 'msg-item ' + (isFromKhmer ? 'khmer' : 'partner');
-    div.innerHTML = '<input type="checkbox" class="msg-check" /><div style="flex:1;"><div class="msg-dir">' + dirLabel + '</div><div class="msg-trans">' + translatedText + '</div><div class="msg-orig">' + (sourceText || '') + '</div></div>';
+    div.innerHTML = '<input type="checkbox" class="msg-check" /><div style="flex:1;"><div class="msg-dir">' + dirLabel + '</div><div class="msg-orig">' + (sourceText || '') + '</div><div class="msg-trans">' + translatedText + '</div></div>';
     list.appendChild(div);
     list.scrollTop = list.scrollHeight;
   }
@@ -257,7 +283,7 @@
     if (!getKeysArray().length) return alert('សូមបញ្ចូល Gemini API Key ជាមុនសិន!');
     try {
       mediaStream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true }
       });
       isListening = true;
       document.getElementById('micBtn').classList.add('recording');
@@ -308,10 +334,10 @@
       analyser.getByteFrequencyData(data);
       let sum = 0;
       for (let i = 0; i < data.length; i++) sum += data[i];
-      if (sum / data.length > 8) { hasVoice = true; silenceMs = 0; }
+      if (sum / data.length > 4) { hasVoice = true; silenceMs = 0; }
       else if (hasVoice) silenceMs += 100;
       const elapsed = Date.now() - startMs;
-      if ((hasVoice && silenceMs >= 850) || (hasVoice && elapsed >= 6000) || (!hasVoice && elapsed >= 3500)) {
+      if ((hasVoice && silenceMs >= 800) || (hasVoice && elapsed >= 5500) || (!hasVoice && elapsed >= 3500)) {
         if (recorder && recorder.state === 'recording') recorder.stop();
       }
     }, 100);
@@ -335,9 +361,16 @@
           autoSelectPartnerChip(data.detectedCode, data.detectedLang);
         }
         const dirLabel = isFromKhmer ? ('ខ្មែរ ➔ ' + selectedName) : ((data.detectedLang || selectedName) + ' ➔ ខ្មែរ');
+
+        document.getElementById('liveDirBadge').textContent = '✅ ' + dirLabel;
+        document.getElementById('liveSourceText').textContent = 'ពាក្យដើម៖ ' + (data.sourceText || '—');
+        document.getElementById('liveTargetText').textContent = data.translatedText;
+
         appendChatBubble(isFromKhmer, dirLabel, data.translatedText, data.sourceText);
 
         if (data.audioBase64) {
+          lastAudioB64 = data.audioBase64;
+          document.getElementById('replayBtn').style.display = 'inline-block';
           isSpeakingOut = true;
           const btn = document.getElementById('micBtn');
           btn.classList.add('speaking');
@@ -360,8 +393,14 @@
         } else if (isListening) {
           document.getElementById('micLabel').textContent = 'កំពុងស្តាប់... (ចុចឈប់)';
         }
-      } else if (isListening && !isSpeakingOut) {
-        document.getElementById('micLabel').textContent = 'កំពុងស្តាប់... (ចុចឈប់)';
+      } else {
+        if (data.error) {
+          document.getElementById('liveTargetText').style.color = '#ef4444';
+          document.getElementById('liveTargetText').textContent = '❌ ' + data.error;
+        }
+        if (isListening && !isSpeakingOut) {
+          document.getElementById('micLabel').textContent = 'កំពុងស្តាប់... (ចុចឈប់)';
+        }
       }
     } catch (e) {
       isSpeakingOut = false;
