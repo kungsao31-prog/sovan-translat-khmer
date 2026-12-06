@@ -27,7 +27,24 @@ const upload = multer({
 });
 
 const jobs = {};
-const VALID_MODELS = ['gemini-2.5-flash', 'gemini-3.8-flash', 'gemini-3.1-flash-lite', 'gemini-3.5-flash'];
+const FAST_MODELS = ['gemini-3.1-flash-lite', 'gemini-2.5-flash', 'gemini-3.8-flash', 'gemini-3.5-flash'];
+const VIDEO_MODELS = ['gemini-2.5-flash', 'gemini-3.8-flash', 'gemini-3.1-flash-lite', 'gemini-3.5-flash'];
+
+const TTS_VOICE_MAP = {
+  km: { male: 'km-KH-PisethNeural', female: 'km-KH-SreymomNeural' },
+  zh: { male: 'zh-CN-YunxiNeural', female: 'zh-CN-XiaoxiaoNeural' },
+  en: { male: 'en-US-GuyNeural', female: 'en-US-JennyNeural' },
+  th: { male: 'th-TH-NiwatNeural', female: 'th-TH-PremwadeeNeural' },
+  vi: { male: 'vi-VN-NamMinhNeural', female: 'vi-VN-HoaiMyNeural' },
+  ko: { male: 'ko-KR-InJoonNeural', female: 'ko-KR-SunHiNeural' },
+  ja: { male: 'ja-JP-KeitaNeural', female: 'ja-JP-NanamiNeural' },
+  fr: { male: 'fr-FR-HenriNeural', female: 'fr-FR-DeniseNeural' },
+  id: { male: 'id-ID-ArdiNeural', female: 'id-ID-GadisNeural' },
+  ms: { male: 'ms-MY-OsmanNeural', female: 'ms-MY-YasminNeural' },
+  ru: { male: 'ru-RU-DmitryNeural', female: 'ru-RU-SvetlanaNeural' },
+  es: { male: 'es-ES-AlvaroNeural', female: 'es-ES-ElviraNeural' },
+  ar: { male: 'ar-SA-HamedNeural', female: 'ar-SA-ZariyahNeural' }
+};
 
 app.get('/api/health', (req, res) => res.status(200).json({ ok: true, app: 'sovan translat Khmer' }));
 
@@ -38,7 +55,7 @@ app.get('/api/download/:filename', (req, res) => {
   res.download(filePath, safeName);
 });
 
-async function callGeminiWithFallback(parts, apiKeys = []) {
+async function callGeminiWithFallback(parts, apiKeys = [], modelList = FAST_MODELS) {
   const validKeys = (Array.isArray(apiKeys) ? apiKeys : [apiKeys])
     .flatMap(k => String(k || '').split(','))
     .map(k => k.trim())
@@ -49,7 +66,7 @@ async function callGeminiWithFallback(parts, apiKeys = []) {
   let lastError = 'បរាជ័យក្នុងការភ្ជាប់ទៅ Gemini API';
   for (let kIdx = 0; kIdx < validKeys.length; kIdx++) {
     const key = validKeys[kIdx];
-    for (const model of VALID_MODELS) {
+    for (const model of modelList) {
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
         const res = await fetch(url, {
@@ -57,7 +74,7 @@ async function callGeminiWithFallback(parts, apiKeys = []) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             contents: [{ role: 'user', parts }],
-            generationConfig: { temperature: 0.1, maxOutputTokens: 8192 }
+            generationConfig: { temperature: 0.1, maxOutputTokens: 4096 }
           })
         });
         const data = await res.json();
@@ -91,24 +108,26 @@ async function getAudioDurationSec(filePath) {
   }
 }
 
-async function synthesizeKhmerTTS(text, voiceType, outPath, rateStr = '+16%') {
+async function synthesizeMultiLangTTS(text, langCode, voiceType, outPath, rateStr = '+14%') {
   const cleanText = text.replace(/\[.*?\]/g, '').replace(/["'*#]/g, '').trim();
   if (!cleanText) return false;
-  const voice = voiceType === 'male' ? 'km-KH-PisethNeural' : 'km-KH-SreymomNeural';
+  const code = (langCode || 'km').toLowerCase().slice(0, 2);
+  const voiceObj = TTS_VOICE_MAP[code] || TTS_VOICE_MAP.en;
+  const voice = voiceType === 'male' ? voiceObj.male : voiceObj.female;
 
   try {
-    await execFileAsync('edge-tts', ['--voice', voice, '--rate=' + rateStr, '--text', cleanText, '--write-media', outPath], { timeout: 25000 });
+    await execFileAsync('edge-tts', ['--voice', voice, '--rate=' + rateStr, '--text', cleanText, '--write-media', outPath], { timeout: 20000 });
     if (fs.existsSync(outPath) && fs.statSync(outPath).size > 200) return true;
   } catch (e) {}
 
   try {
-    await execFileAsync('python3', ['-m', 'edge_tts', '--voice', voice, '--rate=' + rateStr, '--text', cleanText, '--write-media', outPath], { timeout: 25000 });
+    await execFileAsync('python3', ['-m', 'edge_tts', '--voice', voice, '--rate=' + rateStr, '--text', cleanText, '--write-media', outPath], { timeout: 20000 });
     if (fs.existsSync(outPath) && fs.statSync(outPath).size > 200) return true;
   } catch (e) {}
 
   try {
     const encoded = encodeURIComponent(cleanText.slice(0, 160));
-    const resp = await fetch(`https://translate.googleapis.com/translate_tts?ie=UTF-8&q=${encoded}&tl=km&client=gtx`, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+    const resp = await fetch(`https://translate.googleapis.com/translate_tts?ie=UTF-8&q=${encoded}&tl=${code}&client=gtx`, { headers: { 'User-Agent': 'Mozilla/5.0' } });
     if (resp.ok) {
       const buf = Buffer.from(await resp.arrayBuffer());
       if (buf.length > 200) { fs.writeFileSync(outPath, buf); return true; }
@@ -148,16 +167,17 @@ function parseSrtTimeToSec(tStr) {
   if (m) return (+m[1]) * 3600 + (+m[2]) * 60 + (+m[3]) + (+m[4]) / 1000;
   const mShort = tStr.match(/(\d{1,2}):(\d{2})[,.](\d{3})/);
   return mShort ? (+mShort[1]) * 60 + (+mShort[2]) + (+mShort[3]) / 1000 : 0;
-}
-app.post('/api/auto-dub', upload.single('video'), async (req, res) => {
+  }
+    app.post('/api/auto-dub', upload.single('video'), async (req, res) => {
   try {
     if (!req.file) return res.json({ success: false, error: 'សូមជ្រើសរើសវីដេអូជាមុនសិន!' });
     const jobId = 'dub_' + Date.now();
     let parsedKeys = [];
     try { parsedKeys = req.body.apiKeys ? JSON.parse(req.body.apiKeys) : []; } catch (e) {}
+    const sourceLang = req.body.sourceLang || 'គ្រប់ភាសា (Auto)';
     jobs[jobId] = { status: 'processing', progress: 10, step: 'កំពុងរៀបចំវីដេអូ និងសំឡេង...', downloadUrl: '', error: '' };
     res.json({ success: true, jobId });
-    runAutoVideoDub(jobId, req.file.path, parsedKeys);
+    runAutoVideoDub(jobId, req.file.path, parsedKeys, sourceLang);
   } catch (err) {
     res.json({ success: false, error: err.message });
   }
@@ -169,7 +189,7 @@ app.get('/api/status/:id', (req, res) => {
   res.json(job);
 });
 
-async function runAutoVideoDub(jobId, inputPath, apiKeys) {
+async function runAutoVideoDub(jobId, inputPath, apiKeys, sourceLang = 'គ្រប់ភាសា (Auto)') {
   const workDir = path.join(workRoot, jobId);
   fs.mkdirSync(workDir, { recursive: true });
   try {
@@ -202,15 +222,18 @@ async function runAutoVideoDub(jobId, inputPath, apiKeys) {
       const chunkBase64 = fs.readFileSync(chunkFiles[cIdx]).toString('base64');
       const offsetSec = cIdx * CHUNK_SEC;
 
-      const prompt = `មើលរូបភាពបបូរមាត់តួអង្គ និងស្តាប់សំឡេងនិយាយក្នុងវីដេអូនេះឱ្យបានច្បាស់បំផុត។
-ភារកិច្ច៖ បង្កើតទម្រង់ SRT សម្រាប់បញ្ចូលសំឡេងភាសាខ្មែរ (Lip-Sync Dubbing) ដោយគោរពតាមច្បាប់ដាច់ខាតខាងក្រោម៖
-១. ម៉ោងចាប់ផ្តើម (Start) ត្រូវតែចំវិនាទីដែលតួអង្គចាប់ផ្តើមហើបមាត់និយាយ ហើយម៉ោងបញ្ចប់ (End) ត្រូវតែចំវិនាទីដែលតួអង្គបិទមាត់ឈប់និយាយ (ឬចំពេលសំឡេងនិយាយចប់)។
-២. បកប្រែជាភាសាខ្មែរនិយាយខ្លី ក្បោះក្បាយ ឱ្យមានចំនួនព្យាង្គប្រហាក់ប្រហែលនឹងចំនួនពាក្យដើម ដើម្បីឱ្យនិយាយទាន់បបូរមាត់តួអង្គ និងត្រូវតាមកាយវិការ (ឧទាហរណ៍៖ បើតួអង្គនិយាយ ១ ពាក្យ ត្រូវបកប្រែ ១-២ ព្យាង្គ)។
-៣. ហាមរំលងឃ្លាខ្លីៗ ឬឃ្លាបញ្ជា (ដូចជា បាទ/ចាស, ចាប់ចងវាភ្លាម, លោកតា...) ឱ្យសោះ។
-៤. សម្គាល់ភេទអ្នកនិយាយនៅខាងមុខឃ្លានីមួយៗដោយប្រើ [M] សម្រាប់តួប្រុស/លោកតា ឬ [F] សម្រាប់តួស្រី/ក្មេង។
-៥. ផ្តល់តែទម្រង់ SRT សុទ្ធប៉ុណ្ណោះ កុំសរសេរពាក្យពន្យល់ផ្សេងទៀត។`;
+      const langNote = sourceLang.includes('Auto')
+        ? 'ស្តាប់គ្រប់ភាសាបរទេសទាំងអស់ក្នុងវីដេអូ (ចិន អង់គ្លេស ថៃ វៀតណាម កូរ៉េ ជប៉ុន បារាំង ឥណ្ឌូនេស៊ី...)'
+        : `ស្តាប់សំឡេងនិយាយជា ${sourceLang} ក្នុងវីដេអូ`;
 
-      const rawText = await callGeminiWithFallback([{ text: prompt }, { inlineData: { mimeType: 'video/mp4', data: chunkBase64 } }], apiKeys);
+      const prompt = `មើលរូបភាពបបូរមាត់តួអង្គ និង${langNote}ឱ្យបានច្បាស់បំផុត។
+ភារកិច្ច៖ បង្កើតទម្រង់ SRT សម្រាប់បញ្ចូលសំឡេងភាសាខ្មែរ (Lip-Sync Dubbing) ដោយគោរពតាមច្បាប់ដាច់ខាតខាងក្រោម៖
+១. ម៉ោងចាប់ផ្តើម (Start) ត្រូវតែចំវិនាទីដែលតួអង្គចាប់ផ្តើមហើបមាត់និយាយ ហើយម៉ោងបញ្ចប់ (End) ត្រូវតែចំវិនាទីដែលតួអង្គបិទមាត់ឈប់និយាយ។
+២. បកប្រែគ្រប់ភាសាដែលតួអង្គនិយាយទៅជាភាសាខ្មែរនិយាយខ្លី ក្បោះក្បាយ ឱ្យមានចំនួនព្យាង្គប្រហាក់ប្រហែលនឹងចំនួនពាក្យដើម ដើម្បីឱ្យនិយាយទាន់បបូរមាត់តួអង្គ និងត្រូវតាមកាយវិការ។
+៣. សម្គាល់ភេទអ្នកនិយាយនៅខាងមុខឃ្លានីមួយៗដោយប្រើ [M] សម្រាប់តួប្រុស ឬ [F] សម្រាប់តួស្រី/ក្មេង។
+៤. ផ្តល់តែទម្រង់ SRT សុទ្ធប៉ុណ្ណោះ កុំសរសេរពាក្យពន្យល់ផ្សេងទៀត។`;
+
+      const rawText = await callGeminiWithFallback([{ text: prompt }, { inlineData: { mimeType: 'video/mp4', data: chunkBase64 } }], apiKeys, VIDEO_MODELS);
       const cleanText = rawText.replace(/```srt|```/g, '').trim();
       const blocks = cleanText.split(/\n\s*\n/).filter(Boolean);
 
@@ -238,7 +261,7 @@ async function runAutoVideoDub(jobId, inputPath, apiKeys) {
       if (i % 8 === 0) jobs[jobId].progress = 64 + Math.round((i / combinedBlocks.length) * 20);
       const isMale = b.dialogue.includes('[M]');
       const clipPath = path.join(workDir, `tts_${i}.mp3`);
-      const ok = await synthesizeKhmerTTS(b.dialogue, isMale ? 'male' : 'female', clipPath, '+16%');
+      const ok = await synthesizeMultiLangTTS(b.dialogue, 'km', isMale ? 'male' : 'female', clipPath, '+16%');
       if (ok) {
         const ttsDur = await getAudioDurationSec(clipPath);
         const nextStart = i + 1 < combinedBlocks.length ? combinedBlocks[i + 1].startSec : b.endSec + 0.3;
@@ -272,7 +295,7 @@ async function runAutoVideoDub(jobId, inputPath, apiKeys) {
 
     jobs[jobId].progress = 100;
     jobs[jobId].status = 'done';
-    jobs[jobId].step = `រួចរាល់ 100% (${ttsClips.length} ឃ្លា ត្រូវបបូរមាត់)!`;
+    jobs[jobId].step = `រួចរាល់ 100% (${ttsClips.length} ឃ្លា)!`;
     jobs[jobId].downloadUrl = `/api/download/${outFileName}`;
   } catch (err) {
     jobs[jobId].status = 'error';
@@ -292,40 +315,52 @@ app.post('/api/live-interpret', upload.single('audio'), async (req, res) => {
     let parsedKeys = [];
     try { parsedKeys = req.body.apiKeys ? JSON.parse(req.body.apiKeys) : []; } catch (e) {}
     const voiceType = req.body.voiceType || 'female';
+    const partnerLang = req.body.partnerLang || 'en';
+    const twoWayMode = req.body.twoWayMode === 'true';
 
-    const enhancedMp3 = path.join(workDir, 'enhanced.mp3');
+    const fastMp3 = path.join(workDir, 'fast.mp3');
     await execFileAsync('ffmpeg', [
       '-y', '-threads', '1', '-i', req.file.path,
-      '-af', 'highpass=f=120,lowpass=f=7500,loudnorm=I=-14:TP=-1.5:LRA=11',
-      '-ac', '1', '-ar', '16000', '-b:a', '48k', enhancedMp3
-    ], { timeout: 60000 });
+      '-af', 'highpass=f=120,lowpass=f=7000,volume=1.6',
+      '-ac', '1', '-ar', '16000', '-b:a', '24k', fastMp3
+    ], { timeout: 25000 });
 
-    const audioBase64 = fs.readFileSync(enhancedMp3).toString('base64');
-    const prompt = 'ស្តាប់សំឡេងនិយាយជាភាសាចិន ឬភាសាអង់គ្លេសក្នុងឯកសារសំឡេងនេះ រួចបកប្រែចំៗន័យពិតប្រាកដទៅជាភាសាខ្មែរធម្មជាតិ ត្រឹមត្រូវ។ ឆ្លើយតបជា JSON សុទ្ធ៖ {"detectedLang":"ភាសាចិន ឬ អង់គ្លេស","sourceText":"អត្ថបទដើម","khmerText":"អត្ថបទបកប្រែខ្មែរ"}។ បើគ្មានសំឡេងនិយាយ សូមដាក់ "khmerText": ""។';
+    const audioBase64 = fs.readFileSync(fastMp3).toString('base64');
+
+    const prompt = twoWayMode
+      ? `ស្តាប់សំឡេងនិយាយក្នុងឯកសារនេះឱ្យលឿន និងច្បាស់បំផុត៖
+- ប្រសិនបើអ្នកនិយាយនិយាយជា "ភាសាខ្មែរ (km)"៖ សូមបកប្រែទៅជាភាសាគោលដៅកូដ "${partnerLang}" (zh=ចិន, en=អង់គ្លេស, th=ថៃ, vi=វៀតណាម, ko=កូរ៉េ, ja=ជប៉ុន, fr=បារាំង, id=ឥណ្ឌូនេស៊ី, ms=ម៉ាឡេស៊ី) ហើយកំណត់ "targetLangCode":"${partnerLang}"។
+- ប្រសិនបើអ្នកនិយាយនិយាយជា "ភាសាបរទេសណាមួយ (ចិន អង់គ្លេស ថៃ វៀតណាម កូរ៉េ ជប៉ុន បារាំង ឥណ្ឌូនេស៊ី...)"៖ សូមបកប្រែទៅជា "ភាសាខ្មែរ" ហើយកំណត់ "targetLangCode":"km"។
+ឆ្លើយតបជា JSON សុទ្ធខ្លីបំផុត៖ {"detectedLang":"ឈ្មោះភាសាដែលស្តាប់ឮជាខ្មែរ","targetLangCode":"km ឬ ${partnerLang}","sourceText":"អត្ថបទដើម","translatedText":"អត្ថបទបកប្រែ"}។ បើគ្មានសំឡេងនិយាយ សូមដាក់ "translatedText":""។`
+      : `ស្តាប់សំឡេងនិយាយគ្រប់ភាសាបរទេសទាំងអស់ (ចិន អង់គ្លេស ថៃ វៀតណាម កូរ៉េ ជប៉ុន បារាំង ឥណ្ឌូនេស៊ី...) ក្នុងឯកសារសំឡេងនេះ រួចបកប្រែចំៗន័យទៅជាភាសាខ្មែរធម្មជាតិ ខ្លី រហ័ស។
+ឆ្លើយតបជា JSON សុទ្ធ៖ {"detectedLang":"ឈ្មោះភាសាដែលស្តាប់ឮជាខ្មែរ","targetLangCode":"km","sourceText":"អត្ថបទដើម","translatedText":"អត្ថបទបកប្រែខ្មែរ"}។ បើគ្មានសំឡេងនិយាយ សូមដាក់ "translatedText":""។`;
 
     const rawText = await callGeminiWithFallback(
       [{ text: prompt }, { inlineData: { mimeType: 'audio/mp3', data: audioBase64 } }],
-      parsedKeys
+      parsedKeys,
+      FAST_MODELS
     );
 
     const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) throw new Error('មិនអាចបកប្រែសំឡេងបានទេ');
+    if (!jsonMatch) return res.json({ success: true, empty: true });
     const parsed = JSON.parse(jsonMatch[0]);
 
-    if (!parsed.khmerText || !parsed.khmerText.trim()) {
+    if (!parsed.translatedText || !parsed.translatedText.trim()) {
       return res.json({ success: true, empty: true });
     }
 
+    const outCode = parsed.targetLangCode || 'km';
     const outMp3 = path.join(workDir, 'reply.mp3');
-    const ttsOk = await synthesizeKhmerTTS(parsed.khmerText, voiceType, outMp3, '+2%');
+    const ttsOk = await synthesizeMultiLangTTS(parsed.translatedText, outCode, voiceType, outMp3, '+14%');
     const audioReplyBase64 = ttsOk ? fs.readFileSync(outMp3).toString('base64') : '';
 
     res.json({
       success: true,
       empty: false,
       detectedLang: parsed.detectedLang || '',
+      targetLangCode: outCode,
       sourceText: parsed.sourceText || '',
-      khmerText: parsed.khmerText.trim(),
+      translatedText: parsed.translatedText.trim(),
       audioBase64: audioReplyBase64
     });
   } catch (err) {
@@ -338,4 +373,4 @@ app.post('/api/live-interpret', upload.single('audio'), async (req, res) => {
 
 app.get('/', (req, res) => res.sendFile(path.join(publicDir, 'index.html')));
 app.listen(PORT, '0.0.0.0', () => console.log(`sovan translat Khmer running on port ${PORT}`));
-          
+  
