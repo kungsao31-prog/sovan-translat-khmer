@@ -12,64 +12,58 @@
     body { background: #070d19; color: #f8fafc; min-height: 100vh; padding: 10px; }
     .container { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; min-height: calc(100vh - 20px); }
     
-    /* Header */
     .header { display: flex; align-items: center; justify-content: space-between; background: linear-gradient(135deg, #0f172a, #1e293b); padding: 10px 13px; border-radius: 16px; border: 1px solid #1e293b; margin-bottom: 8px; }
     .header-left { display: flex; align-items: center; gap: 10px; }
     .logo-box { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #0ea5e9, #10b981); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .header h1 { font-size: 17px; font-weight: 700; color: #38bdf8; }
-    .header p { font-size: 11px; color: #94a3b8; }
+    .header p { font-size: 11px; color: #10b981; font-weight: 600; }
     .icon-btn { background: #1e293b; border: 1px solid #334155; color: #f8fafc; width: 38px; height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 17px; }
     .icon-btn.active { background: #e11d48; border-color: #fb7185; }
 
-    /* API Key Drawer */
-    .key-card { background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; }
+    .key-card { background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 9px 11px; margin-bottom: 8px; }
     .key-row { display: flex; gap: 8px; }
     input[type="password"], select { width: 100%; background: #070d19; border: 1px solid #334155; color: #fff; padding: 9px 11px; border-radius: 11px; font-size: 13px; outline: none; }
     .btn-paste { background: #0284c7; color: #fff; border: none; border-radius: 11px; padding: 0 13px; font-weight: 600; font-size: 12px; cursor: pointer; white-space: nowrap; }
 
-    /* Main Mode Cards (Free talk Mode & Video Dub) */
     .mode-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 8px; margin-bottom: 8px; }
-    .feature-tile { background: #0f172a; border: 1.5px solid #1e293b; border-radius: 16px; padding: 11px 12px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: 0.2s; }
-    .feature-tile.active { background: linear-gradient(135deg, #0c4a6e, #064e3b); border-color: #10b981; box-shadow: 0 4px 14px rgba(16,185,129,0.2); }
-    .tile-title { font-size: 14px; font-weight: 700; color: #fff; line-height: 1.25; }
+    .feature-tile { background: #0f172a; border: 1.5px solid #1e293b; border-radius: 15px; padding: 10px 12px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+    .feature-tile.active { background: linear-gradient(135deg, #0c4a6e, #064e3b); border-color: #10b981; }
+    .tile-title { font-size: 14px; font-weight: 700; color: #fff; }
     .tile-sub { font-size: 10px; color: #94a3b8; margin-top: 2px; }
-    .earbud-badge { display: flex; align-items: center; gap: 2px; background: rgba(255,255,255,0.08); padding: 6px 8px; border-radius: 12px; }
 
-    /* Free Talk Language Bar (Left <-> Right) */
-    .lang-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; background: #0f172a; border: 1px solid #1e293b; border-radius: 16px; padding: 8px; margin-bottom: 8px; }
-    .lang-pill-select { background: #1e293b; border: 1px solid #334155; color: #fff; padding: 9px 8px; border-radius: 13px; font-size: 13px; font-weight: 700; text-align: center; }
-    .swap-btn { width: 38px; height: 38px; border-radius: 12px; background: #1e293b; border: 1px solid #334155; color: #fb7185; font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .khmer-pill { background: #1e293b; border: 1px solid #10b981; color: #10b981; padding: 9px 8px; border-radius: 13px; font-size: 13px; font-weight: 700; text-align: center; }
+    /* Easy Language Chips Grid */
+    .lang-box { background: #0f172a; border: 1px solid #1e293b; border-radius: 15px; padding: 9px; margin-bottom: 8px; }
+    .lang-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; font-size: 12px; color: #38bdf8; font-weight: 700; }
+    .dir-badge { background: #064e3b; border: 1px solid #10b981; color: #10b981; padding: 4px 10px; border-radius: 99px; font-size: 11px; cursor: pointer; font-weight: 700; }
+    .lang-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .chip { background: #070d19; border: 1px solid #334155; color: #cbd5e1; padding: 8px 4px; border-radius: 10px; font-size: 12px; font-weight: 700; text-align: center; cursor: pointer; }
+    .chip.active { background: linear-gradient(135deg, #0284c7, #0369a1); border-color: #38bdf8; color: #ffffff; }
 
-    /* Conversation Feed */
-    .chat-box { flex: 1; background: #0f172a; border: 1px solid #1e293b; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; min-height: 360px; }
-    .messages-list { flex: 1; overflow-y: auto; max-height: 330px; display: flex; flex-direction: column; gap: 9px; padding-bottom: 8px; }
-    .empty-hint { text-align: center; color: #64748b; font-size: 13px; margin: auto; padding: 20px; }
-    .msg-item { background: #070d19; border: 1px solid #1e293b; border-radius: 14px; padding: 10px 12px; position: relative; display: flex; align-items: flex-start; gap: 9px; }
+    .chat-box { flex: 1; background: #0f172a; border: 1px solid #1e293b; border-radius: 16px; padding: 11px; display: flex; flex-direction: column; justify-content: space-between; min-height: 310px; }
+    .messages-list { flex: 1; overflow-y: auto; max-height: 290px; display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; }
+    .empty-hint { text-align: center; color: #64748b; font-size: 12px; margin: auto; padding: 16px; line-height: 1.6; }
+    .msg-item { background: #070d19; border: 1px solid #1e293b; border-radius: 13px; padding: 9px 11px; display: flex; align-items: flex-start; gap: 8px; }
     .msg-item.partner { border-left: 4px solid #38bdf8; }
     .msg-item.khmer { border-left: 4px solid #10b981; }
     .msg-check { width: 18px; height: 18px; margin-top: 3px; accent-color: #e11d48; display: none; }
     .edit-mode .msg-check { display: block; }
-    .msg-dir { font-size: 11px; color: #94a3b8; margin-bottom: 3px; }
-    .msg-trans { font-size: 16px; font-weight: 700; color: #f8fafc; line-height: 1.45; }
-    .msg-orig { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+    .msg-dir { font-size: 11px; color: #94a3b8; margin-bottom: 2px; }
+    .msg-trans { font-size: 16px; font-weight: 700; color: #f8fafc; line-height: 1.4; }
+    .msg-orig { font-size: 12px; color: #94a3b8; margin-top: 3px; }
 
-    /* Bottom Mic & Edit Controls */
-    .bottom-dock { border-top: 1px solid #1e293b; padding-top: 10px; margin-top: 6px; }
-    .mic-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .mic-btn { flex: 1; height: 54px; border-radius: 99px; border: none; background: linear-gradient(135deg, #0284c7, #10b981); color: #fff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; box-shadow: 0 6px 20px rgba(16,185,129,0.3); }
+    .bottom-dock { border-top: 1px solid #1e293b; padding-top: 9px; margin-top: 6px; }
+    .mic-row { display: flex; align-items: center; gap: 8px; }
+    .mic-btn { flex: 1; height: 52px; border-radius: 99px; border: none; background: linear-gradient(135deg, #0284c7, #10b981); color: #fff; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; }
     .mic-btn.recording { background: linear-gradient(135deg, #e11d48, #be123c); animation: pulse 1.1s infinite; }
     .mic-btn.speaking { background: linear-gradient(135deg, #f59e0b, #d97706); }
     @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.03); } 100% { transform: scale(1); } }
-    .voice-mini { width: 115px; padding: 12px 8px; border-radius: 14px; font-size: 12px; }
+    .voice-mini { width: 110px; padding: 11px 7px; border-radius: 13px; font-size: 12px; }
 
-    /* Edit Action Bar (Cancel, Select All, Delete) */
-    .edit-bar { display: none; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding-top: 8px; }
+    .edit-bar { display: none; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .edit-bar.show { display: grid; }
-    .pill-action { background: #e11d48; color: #fff; border: none; border-radius: 99px; padding: 12px 6px; font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; }
+    .pill-action { background: #e11d48; color: #fff; border: none; border-radius: 99px; padding: 11px 6px; font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; }
     .pill-action.cancel { background: #334155; }
 
-    /* Video Panel */
     .upload-box { border: 2px dashed #0284c7; background: rgba(2,132,199,0.08); border-radius: 16px; padding: 28px 14px; text-align: center; cursor: pointer; margin-top: 8px; }
     .progress-wrap { margin-top: 14px; display: none; }
     .bar-bg { background: #1e293b; height: 10px; border-radius: 99px; overflow: hidden; margin-top: 8px; }
@@ -79,7 +73,6 @@
 </head>
 <body>
 <div class="container">
-  <!-- Header -->
   <div class="header">
     <div class="header-left">
       <div class="logo-box">
@@ -91,13 +84,12 @@
       </div>
       <div>
         <h1>sovan translat Khmer</h1>
-        <p id="statusSub">Free talk Mode និយាយឆ្លងឆ្លើយអូតូ</p>
+        <p id="statusSub">ខ្មែរ ⇄ ភាសាចិន (Chinese) (២ ផ្លូវអូតូ)</p>
       </div>
     </div>
-    <button class="icon-btn" id="editToggleBtn" onclick="toggleEditMode()" title="កែសម្រួល / លុបប្រវត្តិ">✏️</button>
+    <button class="icon-btn" id="editToggleBtn" onclick="toggleEditMode()">✏️</button>
   </div>
 
-  <!-- Gemini API Keys -->
   <div class="key-card">
     <div class="key-row">
       <input type="password" id="apiKeysInput" placeholder="🔑 បិទភ្ជាប់ Gemini API Key (AIzaSy...)" />
@@ -105,19 +97,14 @@
     </div>
   </div>
 
-  <!-- 2 Main Mode Tiles -->
   <div class="mode-grid">
     <div class="feature-tile active" id="tileFreeTalk" onclick="switchMode('freetalk')">
       <div>
         <div class="tile-title">Free talk Mode</div>
         <div class="tile-sub">និយាយឆ្លងឆ្លើយតាមកាស</div>
       </div>
-      <div class="earbud-badge">
-        <span style="font-size:18px;">🎧</span>
-        <span style="font-size:16px; color:#fb7185;">🔊</span>
-      </div>
+      <span style="font-size:20px;">🎧🔊</span>
     </div>
-
     <div class="feature-tile" id="tileVideo" onclick="switchMode('video')">
       <div>
         <div class="tile-title">🎬 បកប្រែវីដេអូ</div>
@@ -126,28 +113,26 @@
     </div>
   </div>
 
-  <!-- SECTION 1: FREE TALK MODE -->
+  <!-- FREE TALK MODE -->
   <div id="freeTalkSection" style="display:flex; flex-direction:column; flex:1;">
-    <!-- Left <-> Right Language Selector -->
-    <div class="lang-bar">
-      <select id="partnerLangSelect" class="lang-pill-select" onchange="updateLangDirection()">
-        <option value="zh|ភាសាចិន (Chinese)">🎧 ចិន (Chinese) ▼</option>
-        <option value="en|ភាសាអង់គ្លេស (English)">🎧 English ▼</option>
-        <option value="th|ភាសាថៃ (Thai)">🎧 ថៃ (Thai) ▼</option>
-        <option value="vi|ភាសាវៀតណាម (Vietnamese)">🎧 វៀតណាម ▼</option>
-        <option value="ko|ភាសាកូរ៉េ (Korean)">🎧 កូរ៉េ (Korean) ▼</option>
-        <option value="ja|ភាសាជប៉ុន (Japanese)">🎧 ជប៉ុន (Japanese) ▼</option>
-        <option value="fr|ភាសាបារាំង (French)">🎧 បារាំង (French) ▼</option>
-        <option value="id|ភាសាឥណ្ឌូនេស៊ី">🎧 ឥណ្ឌូនេស៊ី ▼</option>
-        <option value="ms|ភាសាម៉ាឡេស៊ី">🎧 ម៉ាឡេស៊ី ▼</option>
-      </select>
-
-      <button class="swap-btn" onclick="toggleTwoWayMode()" id="dirSwapBtn" title="ប្តូរទិសដៅ">⇄</button>
-
-      <div class="khmer-pill">🎧 ខ្មែរ (Khmer)</div>
+    <div class="lang-box">
+      <div class="lang-header">
+        <span>🌐 ចុចរើសភាសាបរទេស៖</span>
+        <button class="dir-badge" id="dirToggleBtn" onclick="toggleTwoWayMode()">⇄ ២ ផ្លូវអូតូ (ខ្មែរ ↔ បរទេស)</button>
+      </div>
+      <div class="lang-chips">
+        <button class="chip active" data-code="zh" data-name="ភាសាចិន (Chinese)" onclick="pickLang(this)">🇨🇳 ចិន</button>
+        <button class="chip" data-code="en" data-name="ភាសាអង់គ្លេស (English)" onclick="pickLang(this)">🇺🇸 អង់គ្លេស</button>
+        <button class="chip" data-code="th" data-name="ភាសាថៃ (Thai)" onclick="pickLang(this)">🇹🇭 ថៃ</button>
+        <button class="chip" data-code="vi" data-name="ភាសាវៀតណាម (Vietnamese)" onclick="pickLang(this)">🇻🇳 វៀតណាម</button>
+        <button class="chip" data-code="ko" data-name="ភាសាកូរ៉េ (Korean)" onclick="pickLang(this)">🇰🇷 កូរ៉េ</button>
+        <button class="chip" data-code="ja" data-name="ភាសាជប៉ុន (Japanese)" onclick="pickLang(this)">🇯🇵 ជប៉ុន</button>
+        <button class="chip" data-code="fr" data-name="ភាសាបារាំង (French)" onclick="pickLang(this)">🇫🇷 បារាំង</button>
+        <button class="chip" data-code="id" data-name="ភាសាឥណ្ឌូនេស៊ី" onclick="pickLang(this)">🇮🇩 ឥណ្ឌូនេស៊ី</button>
+        <button class="chip" data-code="ms" data-name="ភាសាម៉ាឡេស៊ី" onclick="pickLang(this)">🇲🇾 ម៉ាឡេស៊ី</button>
+      </div>
     </div>
 
-    <!-- Conversation Feed -->
     <div class="chat-box" id="chatContainer">
       <div class="messages-list" id="messagesList">
         <div class="empty-hint" id="emptyHint">
@@ -157,7 +142,6 @@
         </div>
       </div>
 
-      <!-- Bottom Controls -->
       <div class="bottom-dock">
         <div class="mic-row" id="normalControls">
           <button class="mic-btn" id="micBtn" onclick="toggleLiveMic()">
@@ -170,7 +154,6 @@
           </select>
         </div>
 
-        <!-- Edit Controls (Cancel, Select All, Delete) -->
         <div class="edit-bar" id="editControls">
           <button class="pill-action cancel" onclick="toggleEditMode(false)">Cancel</button>
           <button class="pill-action" onclick="selectAllMessages()">Select All</button>
@@ -180,7 +163,7 @@
     </div>
   </div>
 
-  <!-- SECTION 2: AUTO VIDEO DUB -->
+  <!-- VIDEO DUB -->
   <div class="chat-box" id="videoSection" style="display:none;">
     <div>
       <input type="file" id="videoFileInput" accept="video/*" style="display:none" onchange="handleVideoUpload(event)" />
@@ -205,28 +188,31 @@
   keyInput.value = localStorage.getItem('sovan_gemini_keys') || '';
   keyInput.addEventListener('input', () => localStorage.setItem('sovan_gemini_keys', keyInput.value.trim()));
 
+  let selectedCode = 'zh';
+  let selectedName = 'ភាសាចិន (Chinese)';
   let isTwoWay = true;
   let isEditMode = false;
 
-  function getPartnerInfo() {
-    const val = document.getElementById('partnerLangSelect').value;
-    const [code, name] = val.split('|');
-    return { code, name };
-  }
-
-  function updateLangDirection() {
-    const p = getPartnerInfo();
-    document.getElementById('statusSub').textContent = isTwoWay
-      ? `${p.name} ⇄ ខ្មែរ (២ ផ្លូវអូតូ)`
-      : `${p.name} ➔ ខ្មែរ (ស្តាប់បកប្រែ)`;
+  function pickLang(btn) {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    selectedCode = btn.dataset.code;
+    selectedName = btn.dataset.name;
+    refreshHeaderSub();
   }
 
   function toggleTwoWayMode() {
     isTwoWay = !isTwoWay;
-    const btn = document.getElementById('dirSwapBtn');
-    btn.textContent = isTwoWay ? '⇄' : '➔';
-    btn.style.color = isTwoWay ? '#fb7185' : '#38bdf8';
-    updateLangDirection();
+    const btn = document.getElementById('dirToggleBtn');
+    btn.textContent = isTwoWay ? '⇄ ២ ផ្លូវអូតូ (ខ្មែរ ↔ បរទេស)' : '➔ ១ ផ្លូវ (បរទេស ➔ ខ្មែរ)';
+    btn.style.color = isTwoWay ? '#10b981' : '#38bdf8';
+    refreshHeaderSub();
+  }
+
+  function refreshHeaderSub() {
+    document.getElementById('statusSub').textContent = isTwoWay
+      ? `ខ្មែរ ⇄ ${selectedName} (២ ផ្លូវអូតូ)`
+      : `${selectedName} ➔ ខ្មែរ (ស្តាប់បកប្រែ)`;
   }
 
   function switchMode(mode) {
@@ -248,9 +234,8 @@
     return keyInput.value.split(',').map(k => k.trim()).filter(Boolean);
   }
 
-  // Edit Mode (Select All / Delete / Cancel)
-  function toggleEditMode(forceState) {
-    isEditMode = typeof forceState === 'boolean' ? forceState : !isEditMode;
+  function toggleEditMode(force) {
+    isEditMode = typeof force === 'boolean' ? force : !isEditMode;
     document.getElementById('chatContainer').classList.toggle('edit-mode', isEditMode);
     document.getElementById('editToggleBtn').classList.toggle('active', isEditMode);
     document.getElementById('normalControls').style.display = isEditMode ? 'none' : 'flex';
@@ -275,7 +260,6 @@
   function appendChatBubble(isFromKhmer, dirLabel, translatedText, sourceText) {
     const hint = document.getElementById('emptyHint');
     if (hint) hint.style.display = 'none';
-
     const list = document.getElementById('messagesList');
     const div = document.createElement('div');
     div.className = 'msg-item ' + (isFromKhmer ? 'khmer' : 'partner');
@@ -285,36 +269,23 @@
         <div class="msg-dir">${dirLabel}</div>
         <div class="msg-trans">${translatedText}</div>
         <div class="msg-orig">${sourceText || ''}</div>
-      </div>
-    `;
+      </div>`;
     list.appendChild(div);
     list.scrollTop = list.scrollHeight;
   }
 
-  // Live Free Talk Microphone
-  let isListening = false;
-  let isSpeakingOut = false;
-  let mediaStream = null;
-  let audioCtx = null;
-  let vadInterval = null;
-  let recorder = null;
+  let isListening = false, isSpeakingOut = false, mediaStream = null, audioCtx = null, vadInterval = null, recorder = null;
 
   async function toggleLiveMic() {
     if (isListening) return stopLiveMic();
-    const keys = getKeysArray();
-    if (!keys.length) return alert('សូមបញ្ចូល Gemini API Key ជាមុនសិន!');
-
+    if (!getKeysArray().length) return alert('សូមបញ្ចូល Gemini API Key ជាមុនសិន!');
     try {
-      mediaStream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
-      });
+      mediaStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
       isListening = true;
       document.getElementById('micBtn').classList.add('recording');
       document.getElementById('micLabel').textContent = 'កំពុងស្តាប់... (ចុចឈប់)';
       startVADLoop();
-    } catch (err) {
-      alert('សូមចុច Allow Microphone ជាមុនសិន!');
-    }
+    } catch (e) { alert('សូមចុច Allow Microphone ជាមុនសិន!'); }
   }
 
   function stopLiveMic() {
@@ -330,50 +301,33 @@
 
   function startVADLoop() {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const source = audioCtx.createMediaStreamSource(mediaStream);
+    const src = audioCtx.createMediaStreamSource(mediaStream);
     const analyser = audioCtx.createAnalyser();
     analyser.fftSize = 512;
-    source.connect(analyser);
-    const dataArray = new Uint8Array(analyser.frequencyBinCount);
+    src.connect(analyser);
+    const data = new Uint8Array(analyser.frequencyBinCount);
+    let chunks = [], hasVoice = false, silenceMs = 0, startMs = 0;
 
-    let chunks = [];
-    let hasVoice = false;
-    let silenceMs = 0;
-    let startMs = 0;
-
-    function startSegment() {
+    function startSeg() {
       if (!isListening || !mediaStream) return;
-      chunks = [];
-      hasVoice = false;
-      silenceMs = 0;
-      startMs = Date.now();
+      chunks = []; hasVoice = false; silenceMs = 0; startMs = Date.now();
       recorder = new MediaRecorder(mediaStream);
       recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
       recorder.onstop = () => {
-        if (hasVoice && chunks.length > 0 && !isSpeakingOut) {
-          sendAudio(new Blob(chunks, { type: 'audio/webm' }));
-        }
-        if (isListening) startSegment();
+        if (hasVoice && chunks.length > 0 && !isSpeakingOut) sendAudio(new Blob(chunks, { type: 'audio/webm' }));
+        if (isListening) startSeg();
       };
       recorder.start();
     }
-
-    startSegment();
+    startSeg();
 
     vadInterval = setInterval(() => {
       if (!isListening || isSpeakingOut) return;
-      analyser.getByteFrequencyData(dataArray);
+      analyser.getByteFrequencyData(data);
       let sum = 0;
-      for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
-      const avg = sum / dataArray.length;
-
-      if (avg > 8) {
-        hasVoice = true;
-        silenceMs = 0;
-      } else if (hasVoice) {
-        silenceMs += 100;
-      }
-
+      for (let i = 0; i < data.length; i++) sum += data[i];
+      if (sum / data.length > 8) { hasVoice = true; silenceMs = 0; }
+      else if (hasVoice) silenceMs += 100;
       const elapsed = Date.now() - startMs;
       if ((hasVoice && silenceMs >= 850) || (hasVoice && elapsed >= 6000) || (!hasVoice && elapsed >= 3500)) {
         if (recorder && recorder.state === 'recording') recorder.stop();
@@ -382,14 +336,13 @@
   }
 
   async function sendAudio(blob) {
-    const p = getPartnerInfo();
     document.getElementById('micLabel').textContent = '⏳ កំពុងបកប្រែ...';
     const fd = new FormData();
     fd.append('audio', blob, 'speech.webm');
     fd.append('apiKeys', JSON.stringify(getKeysArray()));
     fd.append('voiceType', document.getElementById('voiceSelect').value);
-    fd.append('partnerLangCode', p.code);
-    fd.append('partnerLangName', p.name);
+    fd.append('partnerLangCode', selectedCode);
+    fd.append('partnerLangName', selectedName);
     fd.append('twoWayMode', String(isTwoWay));
 
     try {
@@ -397,10 +350,7 @@
       const data = await res.json();
       if (data.success && !data.empty) {
         const isFromKhmer = data.detectedCode === 'km';
-        const dirLabel = isFromKhmer
-          ? `ខ្មែរ ➔ ${p.name}`
-          : `${data.detectedLang || p.name} ➔ ខ្មែរ`;
-
+        const dirLabel = isFromKhmer ? `ខ្មែរ ➔ ${selectedName}` : `${data.detectedLang || selectedName} ➔ ខ្មែរ`;
         appendChatBubble(isFromKhmer, dirLabel, data.translatedText, data.sourceText);
 
         if (data.audioBase64) {
@@ -408,76 +358,37 @@
           const btn = document.getElementById('micBtn');
           btn.classList.add('speaking');
           document.getElementById('micLabel').textContent = '🔊 កំពុងនិយាយបកប្រែ...';
-
           const player = document.getElementById('replyAudioPlayer');
           player.src = 'data:audio/mp3;base64,' + data.audioBase64;
-                    player.onended = () => {
-            isSpeakingOut = false;
-            btn.classList.remove('speaking');
-            if (isListening) document.getElementById('micLabel').textContent = 'កំពុងស្តាប់... (ចុចឈប់)';
-          };
+          player.onended = () => { isSpeakingOut = false; btn.classList.remove('speaking'); if (isListening) document.getElementById('micLabel').textContent = 'កំពុងស្តាប់... (ចុចឈប់)'; };
           player.onerror = () => { isSpeakingOut = false; btn.classList.remove('speaking'); };
           player.play().catch(() => { isSpeakingOut = false; btn.classList.remove('speaking'); });
-        } else if (isListening) {
-          document.getElementById('micLabel').textContent = 'កំពុងស្តាប់... (ចុចឈប់)';
-        }
-      } else if (isListening && !isSpeakingOut) {
-        document.getElementById('micLabel').textContent = 'កំពុងស្តាប់... (ចុចឈប់)';
-      }
-    } catch (e) {
-      isSpeakingOut = false;
-      if (isListening) document.getElementById('micLabel').textContent = 'កំពុងស្តាប់... (ចុចឈប់)';
-    }
-  }
+        } else if (isListening) document.getElementById('micLabel').textContent = 'កំពុងស្តាប់... (ចុចឈប់)';
+      } else if (isListening && !isSpeakingOut) document.getElementById('micLabel').textContent = 'កំពុងស្តាប់... (ចុចឈប់)';
+    } catch (e) { isSpeakingOut = false; if (isListening) document.getElementById('micLabel').textConten
+                   }
 
-  // Video Upload Handler
   async function handleVideoUpload(e) {
     const file = e.target.files[0];
     if (!file) return;
     const keys = getKeysArray();
     if (!keys.length) return alert('សូមបញ្ចូល Gemini API Key ជាមុនសិន!');
-
-    const wrap = document.getElementById('videoProgressWrap');
-    const stepText = document.getElementById('videoStepText');
-    const bar = document.getElementById('videoBarFill');
-    const dlBtn = document.getElementById('videoDownloadBtn');
-    wrap.style.display = 'block';
-    dlBtn.style.display = 'none';
-    stepText.textContent = 'កំពុងបញ្ជូនវីដេអូ...';
-    bar.style.width = '10%';
-
+    const wrap = document.getElementById('videoProgressWrap'), stepText = document.getElementById('videoStepText'), bar = document.getElementById('videoBarFill'), dlBtn = document.getElementById('videoDownloadBtn');
+    wrap.style.display = 'block'; dlBtn.style.display = 'none'; stepText.textContent = 'កំពុងបញ្ជូនវីដេអូ...'; bar.style.width = '10%';
     const fd = new FormData();
-    fd.append('video', file);
-    fd.append('apiKeys', JSON.stringify(keys));
-
+    fd.append('video', file); fd.append('apiKeys', JSON.stringify(keys));
     try {
       const res = await fetch('/api/auto-dub', { method: 'POST', body: fd });
       const data = await res.json();
       if (!data.success) throw new Error(data.error);
-
       const poll = setInterval(async () => {
         const sRes = await fetch('/api/status/' + data.jobId);
         const job = await sRes.json();
-        if (job.status === 'processing') {
-          bar.style.width = job.progress + '%';
-          stepText.textContent = `${job.step} (${job.progress}%)`;
-        } else if (job.status === 'done') {
-          clearInterval(poll);
-          bar.style.width = '100%';
-          stepText.style.color = '#10b981';
-          stepText.textContent = '✅ ' + job.step;
-          dlBtn.href = job.downloadUrl;
-          dlBtn.style.display = 'block';
-        } else if (job.status === 'error') {
-          clearInterval(poll);
-          stepText.style.color = '#ef4444';
-          stepText.textContent = '❌ ' + job.error;
-        }
+        if (job.status === 'processing') { bar.style.width = job.progress + '%'; stepText.textContent = `${job.step} (${job.progress}%)`; }
+        else if (job.status === 'done') { clearInterval(poll); bar.style.width = '100%'; stepText.style.color = '#10b981'; stepText.textContent = '✅ ' + job.step; dlBtn.href = job.downloadUrl; dlBtn.style.display = 'block'; }
+        else if (job.status === 'error') { clearInterval(poll); stepText.style.color = '#ef4444'; stepText.textContent = '❌ ' + job.error; }
       }, 2500);
-    } catch (err) {
-      stepText.style.color = '#ef4444';
-      stepText.textContent = '❌ ' + err.message;
-    }
+    } catch (err) { stepText.style.color = '#ef4444'; stepText.textContent = '❌ ' + err.message; }
   }
 </script>
 </body>
