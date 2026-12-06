@@ -63,7 +63,7 @@ async function callGemini(parts, apiKeys = []) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             contents: [{ role: 'user', parts }],
-            generationConfig: { temperature: 0.15 }
+            generationConfig: { temperature: 0.1 }
           })
         });
         const data = await res.json();
@@ -116,7 +116,7 @@ async function synthesizeMultiLangTTS(text, langCode, voiceType, outPath) {
   return false;
 }
 
-// បកប្រែផ្ទាល់ ២ ផ្លូវ (ខ្មែរ <-> ភាសាគូសន្ទនាដែលបានរើស ឬចាប់អូតូ)
+// បកប្រែឆ្លងឆ្លើយ ២ ផ្លូវអូតូ ១០០% (បរទេស -> ខ្មែរ | ខ្មែរ -> ភាសាបរទេសដែលគូសន្ទនានិយាយ)
 app.post('/api/live-interpret', upload.single('audio'), async (req, res) => {
   const audioPath = req.file?.path;
   const outMp3 = audioPath ? audioPath + '_reply.mp3' : null;
@@ -129,21 +129,20 @@ app.post('/api/live-interpret', upload.single('audio'), async (req, res) => {
     const voiceType = req.body.voiceType || 'female';
     const partnerLangCode = (req.body.partnerLangCode || 'zh').trim();
     const partnerLangName = (req.body.partnerLangName || 'ភាសាចិន (Chinese)').trim();
-    const twoWayMode = req.body.twoWayMode !== 'false';
 
     const audioBase64 = fs.readFileSync(audioPath).toString('base64');
     const mimeType = req.file.mimetype || 'audio/webm';
 
     const prompt = `អ្នកគឺជាអ្នកបកប្រែផ្ទាល់ ២ ផ្លូវដ៏ឆ្លាតវៃរវាង «ភាសាខ្មែរ (km)» និង «${partnerLangName} (${partnerLangCode})»។
-សូមស្តាប់សំឡេងក្នុង Audio នេះ៖
-- បើមិនមានសំឡេងមនុស្សនិយាយច្បាស់ទេ សូមឆ្លើយតែ JSON: {"empty": true}
-- បើអ្នកនិយាយជា **ភាសាខ្មែរ (km)** ហើយ twoWayMode=${twoWayMode}៖ សូមបកប្រែអត្ថន័យនោះទៅជា **${partnerLangName}** (targetLangCode: "${partnerLangCode}") ឱ្យបានធម្មជាតិ និងត្រឹមត្រូវបំផុត។
-- បើអ្នកនិយាយជា **${partnerLangName} ឬភាសាបរទេសផ្សេងទៀត** (មិនមែនខ្មែរ)៖ សូមបកប្រែអត្ថន័យនោះទៅជា **ភាសាខ្មែរ (km)** (targetLangCode: "km") ឱ្យបានធម្មជាតិ។
+សូមស្តាប់សំឡេងក្នុង Audio នេះយ៉ាងយកចិត្តទុកដាក់៖
+1. បើមិនមានសំឡេងមនុស្សនិយាយច្បាស់ ឬមានតែសំឡេងរំខាន សូមឆ្លើយតែ JSON: {"empty": true}
+2. បើអ្នកនិយាយជា **ភាសាខ្មែរ (km)**៖ សូមបកប្រែអត្ថន័យនោះទៅជា **${partnerLangName}** (targetLangCode: "${partnerLangCode}") ឱ្យបានធម្មជាតិបំផុត។
+3. បើអ្នកនិយាយជា **ភាសាបរទេសណាមួយ** (ឧទាហរណ៍៖ ចិន zh, អង់គ្លេស en, ថៃ th, វៀតណាម vi, កូរ៉េ ko, ជប៉ុន ja...) ដែលមិនមែនជាភាសាខ្មែរ៖ សូមចាប់យកកូដភាសាពិតប្រាកដរបស់គេ (detectedCode) ហើយបកប្រែអត្ថន័យនោះទៅជា **ភាសាខ្មែរ (km)** (targetLangCode: "km") ឱ្យបានធម្មជាតិបំផុត។
 
 ឆ្លើយតបតែ JSON សុទ្ធតាមទម្រង់នេះប៉ុណ្ណោះ៖
 {
   "empty": false,
-  "detectedCode": "km ឬ zh ឬ en...",
+  "detectedCode": "km ឬ zh ឬ en ឬ th...",
   "detectedLang": "ឈ្មោះភាសាដែលស្តាប់ឮ",
   "targetLangCode": "km ឬ ${partnerLangCode}",
   "sourceText": "អត្ថបទដើមដែលស្តាប់ឮ",
@@ -157,7 +156,10 @@ app.post('/api/live-interpret', upload.single('audio'), async (req, res) => {
     const parsed = JSON.parse(match[0]);
     if (parsed.empty || !parsed.translatedText) return res.json({ success: true, empty: true });
 
-    const targetCode = parsed.detectedCode === 'km' && twoWayMode ? partnerLangCode : 'km';
+    const detCode = String(parsed.detectedCode || '').toLowerCase().slice(0, 2);
+    const isKhmerInput = detCode === 'km';
+    const targetCode = isKhmerInput ? partnerLangCode : 'km';
+
     let audioBase64Reply = '';
     const ttsOk = await synthesizeMultiLangTTS(parsed.translatedText, targetCode, voiceType, outMp3);
     if (ttsOk && fs.existsSync(outMp3)) {
@@ -167,7 +169,7 @@ app.post('/api/live-interpret', upload.single('audio'), async (req, res) => {
     res.json({
       success: true,
       empty: false,
-      detectedCode: parsed.detectedCode,
+      detectedCode: detCode,
       detectedLang: parsed.detectedLang,
       targetLangCode: targetCode,
       sourceText: parsed.sourceText,
@@ -236,3 +238,4 @@ app.get('/api/status/:id', (req, res) => {
 
 app.get('*', (req, res) => res.sendFile(path.join(publicDir, 'index.html')));
 app.listen(PORT, '0.0.0.0', () => console.log(`sovan translat Khmer running on ${PORT}`));
+        
