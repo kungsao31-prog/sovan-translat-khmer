@@ -201,6 +201,7 @@
   let keySlots = JSON.parse(localStorage.getItem('sovan_key_slots') || 'null');
   if (!Array.isArray(keySlots) || keySlots.length !== SLOT_COUNT) {
     const oldRaw = (localStorage.getItem('sovan_gemini_keys') || '').split(',').map(s => s.trim()).filter(Boolean);
+        const oldRaw = (localStorage.getItem('sovan_gemini_keys') || '').split(',').map(s => s.trim()).filter(Boolean);
     keySlots = Array.from({ length: SLOT_COUNT }, (_, i) => ({
       key: oldRaw[i] || '',
       enabled: true
@@ -208,12 +209,12 @@
   }
 
   function cleanKeyString(raw) {
-    const match = String(raw || '').match(/AIza[0-9A-Za-z\-_]{30,45}/);
+    const match = String(raw || '').match(/AIza[0-9A-Za-z\-_]{25,50}/);
     return match ? match[0] : String(raw || '').replace(/[^0-9A-Za-z\-_]/g, '').trim();
   }
 
   function isValidKeyFormat(k) {
-    return /^AIza[0-9A-Za-z\-_]{30,45}$/.test(k);
+    return /^AIza[0-9A-Za-z\-_]{25,50}$/.test(k);
   }
 
   function saveAndRenderKeys() {
@@ -231,12 +232,13 @@
 
       row.innerHTML =
         '<span class="slot-num">Key #' + (idx + 1) + '</span>' +
-        '<input type="password" class="slot-input" placeholder="បិទភ្ជាប់ AIzaSy..." value="' + slot.key + '" oninput="onSlotInput(' + idx + ', this.value)" />' +
+        '<input type="text" class="slot-input" placeholder="បិទភ្ជាប់ AIzaSy..." value="' + slot.key + '" onchange="onSlotInput(' + idx + ', this.value)" />' +
         '<span class="slot-status">' + statusIcon + '</span>' +
         '<button class="btn-mini" onclick="pasteToSlot(' + idx + ')">Paste</button>' +
         '<button class="btn-mini clear" onclick="clearSlot(' + idx + ')">លុប</button>' +
         '<button class="switch-btn ' + (slot.enabled ? '' : 'off') + '" onclick="toggleSlot(' + idx + ')">' + (slot.enabled ? 'ON' : 'OFF') + '</button>';
       container.appendChild(row);
+      
     });
 
     document.getElementById('activeKeyCount').textContent = activeCount;
