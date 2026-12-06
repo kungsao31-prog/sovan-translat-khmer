@@ -21,8 +21,6 @@
     .key-toggle-btn.open { background: #10b981; border-color: #6ee7b7; }
     .icon-btn { background: #1e293b; border: 1px solid #334155; color: #f8fafc; width: 36px; height: 36px; border-radius: 11px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; }
     .icon-btn.active { background: #e11d48; border-color: #fb7185; }
-
-    /* Collapsible Multi-Key Manager Panel */
     .key-panel { display: none; background: #0f172a; border: 1.5px solid #0284c7; border-radius: 16px; padding: 11px; margin-bottom: 8px; }
     .key-panel.show { display: block; }
     .key-panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; font-weight: 700; color: #38bdf8; }
@@ -36,7 +34,6 @@
     .switch-btn { border: none; border-radius: 99px; padding: 5px 9px; font-size: 10px; font-weight: 700; cursor: pointer; flex-shrink: 0; background: #10b981; color: #fff; }
     .switch-btn.off { background: #475569; color: #cbd5e1; }
     .btn-hide-keys { width: 100%; background: #1e293b; border: 1px solid #334155; color: #38bdf8; padding: 7px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; margin-top: 2px; }
-
     .mode-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 8px; margin-bottom: 8px; }
     .feature-tile { background: #0f172a; border: 1.5px solid #1e293b; border-radius: 15px; padding: 10px 12px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
     .feature-tile.active { background: linear-gradient(135deg, #0c4a6e, #064e3b); border-color: #10b981; }
@@ -48,14 +45,12 @@
     .lang-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .chip { background: #070d19; border: 1px solid #334155; color: #cbd5e1; padding: 8px 4px; border-radius: 10px; font-size: 12px; font-weight: 700; text-align: center; cursor: pointer; }
     .chip.active { background: linear-gradient(135deg, #0284c7, #0369a1); border-color: #38bdf8; color: #ffffff; }
-
     .live-card { background: linear-gradient(135deg, #0b1324, #111c33); border: 1.5px solid #0284c7; border-radius: 16px; padding: 11px 13px; margin-bottom: 8px; }
     .live-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
     .live-badge { font-size: 11px; font-weight: 700; color: #38bdf8; }
     .replay-btn { background: #0284c7; border: none; color: #fff; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; cursor: pointer; display: none; }
     .source-line { font-size: 14px; color: #cbd5e1; padding-bottom: 5px; border-bottom: 1px dashed #334155; margin-bottom: 5px; }
     .target-line { font-size: 20px; font-weight: 700; color: #10b981; line-height: 1.4; }
-
     .chat-box { flex: 1; background: #0f172a; border: 1px solid #1e293b; border-radius: 16px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; min-height: 210px; }
     .messages-list { flex: 1; overflow-y: auto; max-height: 190px; display: flex; flex-direction: column; gap: 7px; padding-bottom: 6px; }
     .empty-hint { text-align: center; color: #64748b; font-size: 12px; margin: auto; padding: 12px; line-height: 1.5; }
@@ -107,17 +102,14 @@
       <button class="icon-btn" id="editToggleBtn" onclick="toggleEditMode()">✏️</button>
     </div>
   </div>
-
-  <!-- ប្រអប់គ្រប់គ្រង API Keys ច្រើនគ្រាប់ (ចុចបិទ/បើកបាន) -->
   <div class="key-panel" id="keyPanel">
     <div class="key-panel-head">
-      <span>🔑 បញ្ចូល Gemini API Key ១ គ្រាប់ក្នុង ១ ប្រអប់ (មិនបាច់ដាក់ក្បៀស)</span>
+      <span>🔑 បញ្ចូល Gemini API Key ១ គ្រាប់ក្នុង ១ ប្រអប់</span>
       <span id="validBadge" style="color:#10b981;">ប្រើបាន: 0</span>
     </div>
     <div id="keySlotsContainer"></div>
-    <button class="btn-hide-keys" onclick="toggleKeyPanel(false)">▲ បិទលាក់ប្រអប់ Key (ការពារកុំឱ្យច្រឡំប៉ះ)</button>
+    <button class="btn-hide-keys" onclick="toggleKeyPanel(false)">▲ បិទលាក់ប្រអប់ Key</button>
   </div>
-
   <div class="mode-grid">
     <div class="feature-tile active" id="tileFreeTalk" onclick="switchMode('freetalk')">
       <div><div class="tile-title">Free talk Mode</div><div class="tile-sub">និយាយឆ្លងឆ្លើយតាមកាស</div></div>
@@ -127,7 +119,6 @@
       <div><div class="tile-title">🎬 បកប្រែវីដេអូ</div><div class="tile-sub">បញ្ចូលសំឡេងខ្មែរអូតូ</div></div>
     </div>
   </div>
-
   <div id="freeTalkSection" style="display:flex; flex-direction:column; flex:1;">
     <div class="lang-box">
       <div class="lang-header">
@@ -146,7 +137,6 @@
         <button class="chip" data-code="ms" data-name="ភាសាម៉ាឡេស៊ី" onclick="pickLang(this)">🇲🇾 ម៉ាឡេស៊ី</button>
       </div>
     </div>
-
     <div class="live-card">
       <div class="live-top">
         <span class="live-badge" id="liveDirBadge">📝 ប្រអប់ពាក្យបកប្រែភ្លាមៗ៖</span>
@@ -155,7 +145,6 @@
       <div class="source-line" id="liveSourceText">ពាក្យដើម៖ រង់ចាំការនិយាយ...</div>
       <div class="target-line" id="liveTargetText">ពាក្យបកប្រែនឹងបង្ហាញ & និយាយនៅទីនេះ</div>
     </div>
-
     <div class="chat-box" id="chatContainer">
       <div class="messages-list" id="messagesList">
         <div class="empty-hint" id="emptyHint">ប្រវត្តិសន្ទនានឹងរក្សាទុកនៅទីនេះ (ចុច ✏️ ខាងលើដើម្បីលុប)</div>
@@ -178,7 +167,6 @@
       </div>
     </div>
   </div>
-
   <div class="chat-box" id="videoSection" style="display:none;">
     <div>
       <input type="file" id="videoFileInput" accept="video/*" style="display:none" onchange="handleVideoUpload(event)" />
@@ -196,12 +184,11 @@
   </div>
 </div>
 <audio id="replyAudioPlayer" style="display:none;"></audio>
- <script>
+  <script>
   const SLOT_COUNT = 4;
   let keySlots = JSON.parse(localStorage.getItem('sovan_key_slots') || 'null');
   if (!Array.isArray(keySlots) || keySlots.length !== SLOT_COUNT) {
     const oldRaw = (localStorage.getItem('sovan_gemini_keys') || '').split(',').map(s => s.trim()).filter(Boolean);
-        const oldRaw = (localStorage.getItem('sovan_gemini_keys') || '').split(',').map(s => s.trim()).filter(Boolean);
     keySlots = Array.from({ length: SLOT_COUNT }, (_, i) => ({
       key: oldRaw[i] || '',
       enabled: true
@@ -220,6 +207,7 @@
   function saveAndRenderKeys() {
     localStorage.setItem('sovan_key_slots', JSON.stringify(keySlots));
     const container = document.getElementById('keySlotsContainer');
+    if (!container) return;
     container.innerHTML = '';
     let activeCount = 0;
 
@@ -238,7 +226,6 @@
         '<button class="btn-mini clear" onclick="clearSlot(' + idx + ')">លុប</button>' +
         '<button class="switch-btn ' + (slot.enabled ? '' : 'off') + '" onclick="toggleSlot(' + idx + ')">' + (slot.enabled ? 'ON' : 'OFF') + '</button>';
       container.appendChild(row);
-      
     });
 
     document.getElementById('activeKeyCount').textContent = activeCount;
