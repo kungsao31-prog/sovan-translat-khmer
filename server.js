@@ -167,8 +167,8 @@ function parseSrtTimeToSec(tStr) {
   if (m) return (+m[1]) * 3600 + (+m[2]) * 60 + (+m[3]) + (+m[4]) / 1000;
   const mShort = tStr.match(/(\d{1,2}):(\d{2})[,.](\d{3})/);
   return mShort ? (+mShort[1]) * 60 + (+mShort[2]) + (+mShort[3]) / 1000 : 0;
-  }
-    app.post('/api/auto-dub', upload.single('video'), async (req, res) => {
+           }
+  app.post('/api/auto-dub', upload.single('video'), async (req, res) => {
   try {
     if (!req.file) return res.json({ success: false, error: 'សូមជ្រើសរើសវីដេអូជាមុនសិន!' });
     const jobId = 'dub_' + Date.now();
@@ -315,7 +315,7 @@ app.post('/api/live-interpret', upload.single('audio'), async (req, res) => {
     let parsedKeys = [];
     try { parsedKeys = req.body.apiKeys ? JSON.parse(req.body.apiKeys) : []; } catch (e) {}
     const voiceType = req.body.voiceType || 'female';
-    const partnerLang = req.body.partnerLang || 'en';
+    const lastPartnerCode = (req.body.lastPartnerCode || 'en').toLowerCase().slice(0, 2);
     const twoWayMode = req.body.twoWayMode === 'true';
 
     const fastMp3 = path.join(workDir, 'fast.mp3');
@@ -328,12 +328,13 @@ app.post('/api/live-interpret', upload.single('audio'), async (req, res) => {
     const audioBase64 = fs.readFileSync(fastMp3).toString('base64');
 
     const prompt = twoWayMode
-      ? `ស្តាប់សំឡេងនិយាយក្នុងឯកសារនេះឱ្យលឿន និងច្បាស់បំផុត៖
-- ប្រសិនបើអ្នកនិយាយនិយាយជា "ភាសាខ្មែរ (km)"៖ សូមបកប្រែទៅជាភាសាគោលដៅកូដ "${partnerLang}" (zh=ចិន, en=អង់គ្លេស, th=ថៃ, vi=វៀតណាម, ko=កូរ៉េ, ja=ជប៉ុន, fr=បារាំង, id=ឥណ្ឌូនេស៊ី, ms=ម៉ាឡេស៊ី) ហើយកំណត់ "targetLangCode":"${partnerLang}"។
-- ប្រសិនបើអ្នកនិយាយនិយាយជា "ភាសាបរទេសណាមួយ (ចិន អង់គ្លេស ថៃ វៀតណាម កូរ៉េ ជប៉ុន បារាំង ឥណ្ឌូនេស៊ី...)"៖ សូមបកប្រែទៅជា "ភាសាខ្មែរ" ហើយកំណត់ "targetLangCode":"km"។
-ឆ្លើយតបជា JSON សុទ្ធខ្លីបំផុត៖ {"detectedLang":"ឈ្មោះភាសាដែលស្តាប់ឮជាខ្មែរ","targetLangCode":"km ឬ ${partnerLang}","sourceText":"អត្ថបទដើម","translatedText":"អត្ថបទបកប្រែ"}។ បើគ្មានសំឡេងនិយាយ សូមដាក់ "translatedText":""។`
-      : `ស្តាប់សំឡេងនិយាយគ្រប់ភាសាបរទេសទាំងអស់ (ចិន អង់គ្លេស ថៃ វៀតណាម កូរ៉េ ជប៉ុន បារាំង ឥណ្ឌូនេស៊ី...) ក្នុងឯកសារសំឡេងនេះ រួចបកប្រែចំៗន័យទៅជាភាសាខ្មែរធម្មជាតិ ខ្លី រហ័ស។
-ឆ្លើយតបជា JSON សុទ្ធ៖ {"detectedLang":"ឈ្មោះភាសាដែលស្តាប់ឮជាខ្មែរ","targetLangCode":"km","sourceText":"អត្ថបទដើម","translatedText":"អត្ថបទបកប្រែខ្មែរ"}។ បើគ្មានសំឡេងនិយាយ សូមដាក់ "translatedText":""។`;
+      ? `ស្តាប់សំឡេងនិយាយក្នុងឯកសារនេះដោយស្វ័យប្រវត្តិ (Auto Language Detection)៖
+១. ស្គាល់ភាសាដែលអ្នកនិយាយកំពុងនិយាយ ("detectedCode"៖ km=ខ្មែរ, zh=ចិន, en=អង់គ្លេស, th=ថៃ, vi=វៀតណាម, ko=កូរ៉េ, ja=ជប៉ុន, fr=បារាំង, id=ឥណ្ឌូនេស៊ី, ms=ម៉ាឡេស៊ី, ru=រុស្ស៊ី, es=អេស្ប៉ាញ, ar=អារ៉ាប់)។
+២. ប្រសិនបើអ្នកនិយាយនិយាយជា "ភាសាបរទេសណាមួយ (មិនមែនខ្មែរ)"៖ សូមបកប្រែទៅជា "ភាសាខ្មែរ" ហើយកំណត់ "targetLangCode":"km"។
+៣. ប្រសិនបើអ្នកនិយាយនិយាយជា "ភាសាខ្មែរ (km)"៖ សូមបកប្រែតបទៅជាភាសាគូសន្ទនាកូដ "${lastPartnerCode}" ហើយកំណត់ "targetLangCode":"${lastPartnerCode}"។
+ឆ្លើយតបជា JSON សុទ្ធខ្លីបំផុត៖ {"detectedCode":"កូដភាសាដើម","detectedLang":"ឈ្មោះភាសាដើមជាខ្មែរ","targetLangCode":"កូដភាសាបកប្រែ","sourceText":"អត្ថបទដើម","translatedText":"អត្ថបទបកប្រែ"}។ បើគ្មានសំឡេងនិយាយ សូមដាក់ "translatedText":""។`
+      : `ស្តាប់សំឡេងនិយាយគ្រប់ភាសាបរទេសទាំងអស់ដោយស្វ័យប្រវត្តិ (ចិន អង់គ្លេស ថៃ វៀតណាម កូរ៉េ ជប៉ុន បារាំង ឥណ្ឌូនេស៊ី...) រួចបកប្រែចំៗន័យទៅជាភាសាខ្មែរធម្មជាតិ ខ្លី រហ័ស។
+ឆ្លើយតបជា JSON សុទ្ធ៖ {"detectedCode":"កូដភាសាដើម","detectedLang":"ឈ្មោះភាសាដែលស្តាប់ឮជាខ្មែរ","targetLangCode":"km","sourceText":"អត្ថបទដើម","translatedText":"អត្ថបទបកប្រែខ្មែរ"}។ បើគ្មានសំឡេងនិយាយ សូមដាក់ "translatedText":""។`;
 
     const rawText = await callGeminiWithFallback(
       [{ text: prompt }, { inlineData: { mimeType: 'audio/mp3', data: audioBase64 } }],
@@ -349,7 +350,7 @@ app.post('/api/live-interpret', upload.single('audio'), async (req, res) => {
       return res.json({ success: true, empty: true });
     }
 
-    const outCode = parsed.targetLangCode || 'km';
+    const outCode = (parsed.targetLangCode || 'km').toLowerCase().slice(0, 2);
     const outMp3 = path.join(workDir, 'reply.mp3');
     const ttsOk = await synthesizeMultiLangTTS(parsed.translatedText, outCode, voiceType, outMp3, '+14%');
     const audioReplyBase64 = ttsOk ? fs.readFileSync(outMp3).toString('base64') : '';
@@ -357,6 +358,7 @@ app.post('/api/live-interpret', upload.single('audio'), async (req, res) => {
     res.json({
       success: true,
       empty: false,
+      detectedCode: (parsed.detectedCode || '').toLowerCase().slice(0, 2),
       detectedLang: parsed.detectedLang || '',
       targetLangCode: outCode,
       sourceText: parsed.sourceText || '',
@@ -373,4 +375,4 @@ app.post('/api/live-interpret', upload.single('audio'), async (req, res) => {
 
 app.get('/', (req, res) => res.sendFile(path.join(publicDir, 'index.html')));
 app.listen(PORT, '0.0.0.0', () => console.log(`sovan translat Khmer running on port ${PORT}`));
-  
+      
