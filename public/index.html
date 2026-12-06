@@ -1,26 +1,117 @@
-  <!-- មុខងារទី ២៖ បកប្រែរហ័សភ្លាមៗ & ឆ្លងឆ្លើយគ្នាតាមកាស -->
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>sovan translat Khmer</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Kantumruy Pro', sans-serif; margin: 0; padding: 0; }
+    body { background: #070d19; color: #f8fafc; min-height: 100vh; padding: 12px; }
+    .container { max-width: 520px; margin: 0 auto; }
+    .header { display: flex; align-items: center; gap: 12px; background: linear-gradient(135deg, #0f172a, #1e293b); padding: 12px 14px; border-radius: 18px; border: 1px solid #1e293b; margin-bottom: 10px; }
+    .logo-box { width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(135deg, #0ea5e9, #10b981); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 14px rgba(14,165,233,0.35); }
+    .header h1 { font-size: 19px; font-weight: 700; color: #38bdf8; }
+    .header p { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 16px; padding: 13px; margin-bottom: 10px; }
+    .label { font-size: 12px; font-weight: 600; color: #38bdf8; margin-bottom: 6px; display: block; }
+    .key-row { display: flex; gap: 8px; }
+    input[type="password"], input[type="text"], select { width: 100%; background: #070d19; border: 1px solid #334155; color: #fff; padding: 10px 11px; border-radius: 12px; font-size: 13px; outline: none; }
+    .btn-paste { background: #0284c7; color: #fff; border: none; border-radius: 12px; padding: 0 14px; font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .tab-btn { background: #0f172a; border: 1px solid #1e293b; color: #94a3b8; padding: 11px 8px; border-radius: 14px; font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; transition: 0.2s; }
+    .tab-btn.active { background: linear-gradient(135deg, #064e3b, #0f172a); border-color: #10b981; color: #ffffff; box-shadow: 0 0 12px rgba(16,185,129,0.2); }
+    .upload-box { border: 2px dashed #0284c7; background: rgba(2,132,199,0.08); border-radius: 16px; padding: 24px 14px; text-align: center; cursor: pointer; margin-top: 10px; }
+    .upload-box h3 { color: #38bdf8; font-size: 16px; margin-top: 8px; }
+    .upload-box p { color: #94a3b8; font-size: 12px; margin-top: 4px; }
+    .progress-wrap { margin-top: 14px; display: none; }
+    .bar-bg { background: #1e293b; height: 10px; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+    .bar-fill { background: linear-gradient(90deg, #0ea5e9, #10b981); height: 100%; width: 0%; transition: width 0.4s; }
+    .btn-download { display: none; width: 100%; margin-top: 14px; background: linear-gradient(135deg, #10b981, #059669); color: #fff; text-align: center; padding: 13px; border-radius: 14px; font-weight: 700; text-decoration: none; font-size: 15px; }
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #070d19; padding: 5px; border-radius: 12px; border: 1px solid #1e293b; margin-bottom: 10px; }
+    .mode-pill { border: none; background: transparent; color: #94a3b8; padding: 8px 6px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .mode-pill.active { background: #0284c7; color: #fff; }
+    .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .auto-badge { background: #070d19; border: 1px solid #10b981; color: #10b981; padding: 10px; border-radius: 12px; font-size: 12px; font-weight: 700; text-align: center; }
+    .mic-btn { width: 124px; height: 124px; border-radius: 50%; border: 4px solid #1e293b; background: linear-gradient(135deg, #0284c7, #10b981); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 8px auto; cursor: pointer; box-shadow: 0 8px 25px rgba(16,185,129,0.3); transition: 0.2s; }
+    .mic-btn.recording { background: linear-gradient(135deg, #ef4444, #dc2626); border-color: #fca5a5; animation: pulse 1s infinite; }
+    .mic-btn.speaking { background: linear-gradient(135deg, #f59e0b, #d97706); border-color: #fde68a; }
+    @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.06); } 100% { transform: scale(1); } }
+    .result-box { background: #070d19; border: 1px solid #1e293b; border-radius: 14px; padding: 13px; margin-top: 10px; }
+    .khmer-out { font-size: 19px; font-weight: 700; color: #f8fafc; line-height: 1.5; margin: 6px 0; }
+    .orig-out { font-size: 12px; color: #94a3b8; border-top: 1px solid #1e293b; padding-top: 7px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="logo-box">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="2" width="6" height="11" rx="3"></rect>
+        <path d="M5 10a7 7 0 0 0 14 0"></path>
+        <line x1="12" y1="19" x2="12" y2="22"></line>
+      </svg>
+    </div>
+    <div>
+      <h1>sovan translat Khmer</h1>
+      <p>ចាប់ភាសាអូតូ ២ ផ្លូវ & បកប្រែរហ័សតាមកាស</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <label class="label">🔑 Gemini API Keys (ដាក់បានច្រើន Key បំបែកដោយក្បៀស ,)</label>
+    <div class="key-row">
+      <input type="password" id="apiKeysInput" placeholder="បិទភ្ជាប់ AIzaSy... នៅទីនេះ" />
+      <button class="btn-paste" onclick="pasteKeys()">📋 Paste</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn" id="tab1Btn" onclick="switchTab(1)">🎬 ១. បកប្រែវីដេអូអូតូ</button>
+    <button class="tab-btn active" id="tab2Btn" onclick="switchTab(2)">🎧 ២. បកប្រែភ្លាម & ឆ្លងឆ្លើយ</button>
+  </div>
+
+  <!-- មុខងារទី ១៖ បកប្រែវីដេអូអូតូ -->
+  <div class="card" id="panel1" style="display:none;">
+    <label class="label">🌐 ភាសាដើមក្នុងវីដេអូ (បកប្រែជាខ្មែរអូតូ)</label>
+    <select id="videoLangSelect">
+      <option value="គ្រប់ភាសា (Auto)">🌐 គ្រប់ភាសាទាំងអស់ (ស្គាល់អូតូ)</option>
+      <option value="ភាសាចិន (Chinese)">🇨🇳 ភាសាចិន (Chinese)</option>
+      <option value="ភាសាអង់គ្លេស (English)">🇺🇸 ភាសាអង់គ្លេស (English)</option>
+      <option value="ភាសាថៃ (Thai)">🇹🇭 ភាសាថៃ (Thai)</option>
+      <option value="ភាសាវៀតណាម (Vietnamese)">🇻🇳 ភាសាវៀតណាម (Vietnamese)</option>
+      <option value="ភាសាកូរ៉េ (Korean)">🇰🇷 ភាសាកូរ៉េ (Korean)</option>
+      <option value="ភាសាជប៉ុន (Japanese)">🇯🇵 ភាសាជប៉ុន (Japanese)</option>
+      <option value="ភាសាបារាំង (French)">🇫🇷 ភាសាបារាំង (French)</option>
+      <option value="ភាសាឥណ្ឌូនេស៊ី / ម៉ាឡេស៊ី">🇮🇩 ឥណ្ឌូនេស៊ី / ម៉ាឡេស៊ី</option>
+    </select>
+
+    <input type="file" id="videoFileInput" accept="video/*" style="display:none" onchange="handleVideoUpload(event)" />
+    <div class="upload-box" onclick="document.getElementById('videoFileInput').click()">
+      <div style="font-size:32px;">📁</div>
+      <h3>ចុចជ្រើសរើសវីដេអូនៅទីនេះ</h3>
+      <p>រើសភ្លាម រត់បកប្រែសំឡេងខ្មែរភ្លាម (គ្រប់ភាសា)</p>
+    </div>
+
+    <div class="progress-wrap" id="videoProgressWrap">
+      <div id="videoStepText" style="font-size:13px; color:#38bdf8;">កំពុងរៀបចំ...</div>
+      <div class="bar-bg"><div class="bar-fill" id="videoBarFill"></div></div>
+    </div>
+    <a id="videoDownloadBtn" class="btn-download" download>⬇️ ទាញយកវីដេអូសំឡេងខ្មែរ</a>
+                                                                          </div>
+                                                                            <!-- មុខងារទី ២៖ បកប្រែរហ័សភ្លាមៗ & ឆ្លងឆ្លើយគ្នាអូតូទាំងសងខាង -->
   <div class="card" id="panel2">
     <div class="mode-switch">
-      <button class="mode-pill active" id="modeOneWay" onclick="setLiveMode(false)">👂 ស្តាប់គ្រប់ភាសា ➔ ខ្មែរ</button>
-      <button class="mode-pill" id="modeTwoWay" onclick="setLiveMode(true)">🎧 ឆ្លងឆ្លើយ ខ្មែរ ↔ បរទេស</button>
+      <button class="mode-pill active" id="modeTwoWay" onclick="setLiveMode(true)">🎧 ឆ្លងឆ្លើយអូតូ ខ្មែរ ↔ គ្រប់ភាសា</button>
+      <button class="mode-pill" id="modeOneWay" onclick="setLiveMode(false)">👂 ស្តាប់គ្រប់ភាសា ➔ ខ្មែរ</button>
     </div>
 
     <div class="controls-grid">
       <div>
-        <label class="label" style="font-size:11px;" id="langBoxLabel">🌐 ភាសាគូសន្ទនា (បកប្រែទៅមក)</label>
-        <select id="partnerLangSelect">
-          <option value="zh">🇨🇳 ភាសាចិន (Chinese)</option>
-          <option value="en">🇺🇸 ភាសាអង់គ្លេស (English)</option>
-          <option value="th">🇹🇭 ភាសាថៃ (Thai)</option>
-          <option value="vi">🇻🇳 ភាសាវៀតណាម (Vietnamese)</option>
-          <option value="ko">🇰🇷 ភាសាកូរ៉េ (Korean)</option>
-          <option value="ja">🇯🇵 ភាសាជប៉ុន (Japanese)</option>
-          <option value="fr">🇫🇷 ភាសាបារាំង (French)</option>
-          <option value="id">🇮🇩 ភាសាឥណ្ឌូនេស៊ី</option>
-          <option value="ms">🇲🇾 ភាសាម៉ាឡេស៊ី</option>
-          <option value="ru">🇷🇺 ភាសារុស្ស៊ី</option>
-          <option value="es">🇪🇸 ភាសាអេស្ប៉ាញ</option>
-        </select>
+        <label class="label" style="font-size:11px;">🌐 ភាសាគូសន្ទនា (ចាប់អូតូ)</label>
+        <div class="auto-badge" id="autoPartnerBadge">🤖 ស្គាល់ភាសាអូតូ 100%</div>
       </div>
       <div>
         <label class="label" style="font-size:11px;">🗣️ សំឡេងអាន</label>
@@ -36,7 +127,7 @@
       <span id="micLabel" style="font-size:14px; font-weight:700; margin-top:4px;">ចុចនិយាយ</span>
     </button>
     <p id="liveStatus" style="text-align:center; font-size:12px; color:#94a3b8; margin-top:4px;">
-      ចាប់សំឡេងឆ្ងាយ ២-៣ ម៉ែត្រ (និយាយភ្លាម បកប្រែភ្លាម)
+      គេនិយាយមកចាប់ភាសាអូតូ ➔ យើងនិយាយខ្មែរតបទៅវិញបកប្រែអូតូភ្លាម!
     </p>
 
     <div class="result-box">
@@ -54,15 +145,14 @@
   keyInput.value = localStorage.getItem('sovan_gemini_keys') || '';
   keyInput.addEventListener('input', () => localStorage.setItem('sovan_gemini_keys', keyInput.value.trim()));
 
-  let isTwoWayMode = false;
+  let isTwoWayMode = true;
+  let lastPartnerCode = 'en';
+  let lastPartnerName = 'អង់គ្លេស (Auto)';
 
   function setLiveMode(twoWay) {
     isTwoWayMode = twoWay;
-    document.getElementById('modeOneWay').classList.toggle('active', !twoWay);
     document.getElementById('modeTwoWay').classList.toggle('active', twoWay);
-    document.getElementById('langBoxLabel').textContent = twoWay
-      ? '🌐 ភាសាគូសន្ទនា (ខ្មែរ ↔ បរទេស)'
-      : '🌐 គ្រប់ភាសាបរទេស (ស្គាល់អូតូ ➔ ខ្មែរ)';
+    document.getElementById('modeOneWay').classList.toggle('active', !twoWay);
   }
 
   async function pasteKeys() {
@@ -157,7 +247,7 @@
       isListening = true;
       document.getElementById('micBtn').classList.add('recording');
       document.getElementById('micLabel').textContent = 'កំពុងស្តាប់...';
-      document.getElementById('liveStatus').textContent = '🔴 និយាយភ្លាម បកប្រែភ្លាម (ចម្ងាយ ២-៣ ម៉ែត្រ)...';
+      document.getElementById('liveStatus').textContent = '🔴 និយាយភ្លាម ចាប់ភាសាអូតូ & បកប្រែភ្លាម...';
       startFastVADLoop();
     } catch (err) {
       alert('មិនអាចបើកមេក្រូបានទេ សូមចុច Allow Microphone!');
@@ -231,19 +321,29 @@
   }
 
   async function sendFastAudio(blob) {
-    document.getElementById('liveStatus').textContent = '⚡ កំពុងបកប្រែរហ័ស...';
+    document.getElementById('liveStatus').textContent = '⚡ កំពុងចាប់ភាសាអូតូ & បកប្រែ...';
     const fd = new FormData();
     fd.append('audio', blob, 'fast.webm');
     fd.append('apiKeys', JSON.stringify(getKeysArray()));
     fd.append('voiceType', document.getElementById('voiceSelect').value);
-    fd.append('partnerLang', document.getElementById('partnerLangSelect').value);
+    fd.append('lastPartnerCode', lastPartnerCode);
     fd.append('twoWayMode', String(isTwoWayMode));
 
     try {
       const res = await fetch('/api/live-interpret', { method: 'POST', body: fd });
       const data = await res.json();
       if (data.success && !data.empty) {
-        document.getElementById('detectedLangLabel').textContent = `បកប្រែពី (${data.detectedLang || 'ភាសា'})៖`;
+        if (data.detectedCode && data.detectedCode !== 'km') {
+          lastPartnerCode = data.detectedCode;
+          lastPartnerName = data.detectedLang || data.detectedCode;
+          document.getElementById('autoPartnerBadge').textContent = `🌐 គូសន្ទនា៖ ${lastPartnerName}`;
+        }
+
+        const dirText = data.targetLangCode === 'km'
+          ? `បកប្រែពី (${data.detectedLang || 'ភាសាបរទេស'}) ➔ ខ្មែរ៖`
+          : `បកប្រែពី (ខ្មែរ) ➔ ${lastPartnerName}៖`;
+
+        document.getElementById('detectedLangLabel').textContent = dirText;
         document.getElementById('khmerResultText').textContent = data.translatedText;
         document.getElementById('sourceResultText').textContent = 'អត្ថបទដើម៖ ' + (data.sourceText || '—');
 
@@ -266,7 +366,7 @@
           document.getElementById('liveStatus').textContent = '🔴 រួចរាល់! សូមនិយាយបន្ត...';
         }
       } else if (isListening && !isSpeakingOut) {
-        document.getElementById('liveStatus').textContent = '🔴 និយាយភ្លាម បកប្រែភ្លាម (ចម្ងាយ ២-៣ ម៉ែត្រ)...';
+        document.getElementById('liveStatus').textContent = '🔴 និយាយភ្លាម ចាប់ភាសាអូតូ & បកប្រែភ្លាម...';
       }
     } catch (e) {
       isSpeakingOut = false;
