@@ -195,14 +195,14 @@
     }));
   }
 
-  function cleanKeyString(raw) {
-    const match = String(raw || '').match(/AIza[0-9A-Za-z\-_]{25,50}/);
-    return match ? match[0] : String(raw || '').replace(/[^0-9A-Za-z\-_]/g, '').trim();
+    function cleanKeyString(raw) {
+    return String(raw || '').replace(/[\s"'`,;]/g, '').trim();
   }
 
   function isValidKeyFormat(k) {
-    return /^AIza[0-9A-Za-z\-_]{25,50}$/.test(k);
-  }
+    return /^(AIza|AQ\.)[0-9A-Za-z\-_\.]{25,80}$/.test(k);
+    }
+    
 
   function saveAndRenderKeys() {
     localStorage.setItem('sovan_key_slots', JSON.stringify(keySlots));
