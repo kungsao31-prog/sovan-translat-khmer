@@ -57,7 +57,7 @@ async function callGeminiWithFallback(parts, apiKeys = []) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             contents: [{ role: 'user', parts }],
-            generationConfig: { temperature: 0.15, maxOutputTokens: 8192 }
+            generationConfig: { temperature: 0.1, maxOutputTokens: 8192 }
           })
         });
         const data = await res.json();
@@ -91,7 +91,7 @@ async function getAudioDurationSec(filePath) {
   }
 }
 
-async function synthesizeKhmerTTS(text, voiceType, outPath, rateStr = '+12%') {
+async function synthesizeKhmerTTS(text, voiceType, outPath, rateStr = '+16%') {
   const cleanText = text.replace(/\[.*?\]/g, '').replace(/["'*#]/g, '').trim();
   if (!cleanText) return false;
   const voice = voiceType === 'male' ? 'km-KH-PisethNeural' : 'km-KH-SreymomNeural';
@@ -125,12 +125,12 @@ async function mergeAudioClipsLowRam(workDir, ttsClips, origAudioPath) {
     const nextMerged = path.join(workDir, `merged_${i}.mp3`);
     const args = ['-y', '-threads', '1', '-i', currentMerged];
     batch.forEach(c => args.push('-i', c.path));
-    let filter = i === 0 ? `[0:a]aresample=24000,volume=0.015[base];` : `[0:a]aresample=24000,volume=1.0[base];`;
+    let filter = i === 0 ? `[0:a]aresample=24000,volume=0.01[base];` : `[0:a]aresample=24000,volume=1.0[base];`;
     const labels = ['[base]'];
     batch.forEach((c, idx) => {
       const lbl = `[a${idx}]`;
       const tempoFilter = c.tempo > 1.02 ? `atempo=${c.tempo.toFixed(2)},` : '';
-      filter += `[${idx + 1}:a]aresample=24000,${tempoFilter}adelay=${c.startMs}|${c.startMs},volume=2.8${lbl};`;
+      filter += `[${idx + 1}:a]aresample=24000,${tempoFilter}adelay=${c.startMs}|${c.startMs},volume=2.9${lbl};`;
       labels.push(lbl);
     });
     filter += `${labels.join('')}amix=inputs=${labels.length}:duration=first:dropout_transition=0:normalize=0[aout]`;
@@ -148,14 +148,14 @@ function parseSrtTimeToSec(tStr) {
   if (m) return (+m[1]) * 3600 + (+m[2]) * 60 + (+m[3]) + (+m[4]) / 1000;
   const mShort = tStr.match(/(\d{1,2}):(\d{2})[,.](\d{3})/);
   return mShort ? (+mShort[1]) * 60 + (+mShort[2]) + (+mShort[3]) / 1000 : 0;
-  }
-      app.post('/api/auto-dub', upload.single('video'), async (req, res) => {
+}
+app.post('/api/auto-dub', upload.single('video'), async (req, res) => {
   try {
     if (!req.file) return res.json({ success: false, error: 'សូមជ្រើសរើសវីដេអូជាមុនសិន!' });
     const jobId = 'dub_' + Date.now();
     let parsedKeys = [];
     try { parsedKeys = req.body.apiKeys ? JSON.parse(req.body.apiKeys) : []; } catch (e) {}
-    jobs[jobId] = { status: 'processing', progress: 10, step: 'កំពុងទាញយកសំឡេងពីវីដេអូ...', downloadUrl: '', error: '' };
+    jobs[jobId] = { status: 'processing', progress: 10, step: 'កំពុងរៀបចំវីដេអូ និងសំឡេង...', downloadUrl: '', error: '' };
     res.json({ success: true, jobId });
     runAutoVideoDub(jobId, req.file.path, parsedKeys);
   } catch (err) {
@@ -173,32 +173,44 @@ async function runAutoVideoDub(jobId, inputPath, apiKeys) {
   const workDir = path.join(workRoot, jobId);
   fs.mkdirSync(workDir, { recursive: true });
   try {
-    jobs[jobId].progress = 20;
-    jobs[jobId].step = 'កំពុងបំបែកសំឡេងចេញពីវីដេអូ...';
+    jobs[jobId].progress = 18;
+    jobs[jobId].step = 'កំពុងទាញយកសំឡេង និងពិនិត្យចលនាបបូរមាត់...';
     const audioPath = path.join(workDir, 'source.mp3');
     await execFileAsync('ffmpeg', ['-y', '-threads', '1', '-i', inputPath, '-vn', '-ac', '1', '-ar', '16000', '-b:a', '48k', audioPath], { timeout: 300000 });
 
-    const CHUNK_SEC = 90;
-    const chunkPattern = path.join(workDir, 'chunk_%03d.mp3');
-    await execFileAsync('ffmpeg', ['-y', '-threads', '1', '-i', audioPath, '-f', 'segment', '-segment_time', String(CHUNK_SEC), '-c', 'copy', chunkPattern], { timeout: 180000 });
+    const CHUNK_SEC = 45;
+    const proxyVideo = path.join(workDir, 'proxy.mp4');
+    await execFileAsync('ffmpeg', [
+      '-y', '-threads', '1', '-i', inputPath,
+      '-vf', 'scale=320:-2,fps=6',
+      '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '34',
+      '-c:a', 'aac', '-ac', '1', '-ar', '16000', '-b:a', '32k',
+      proxyVideo
+    ], { timeout: 300000 });
 
-    const chunkFiles = fs.readdirSync(workDir).filter(f => f.startsWith('chunk_') && f.endsWith('.mp3')).sort().map(f => path.join(workDir, f));
+    const chunkPattern = path.join(workDir, 'vchunk_%03d.mp4');
+    await execFileAsync('ffmpeg', ['-y', '-threads', '1', '-i', proxyVideo, '-f', 'segment', '-segment_time', String(CHUNK_SEC), '-reset_timestamps', '1', '-c', 'copy', chunkPattern], { timeout: 180000 });
+    if (fs.existsSync(proxyVideo)) fs.unlinkSync(proxyVideo);
+
+    const chunkFiles = fs.readdirSync(workDir).filter(f => f.startsWith('vchunk_') && f.endsWith('.mp4')).sort().map(f => path.join(workDir, f));
     let combinedBlocks = [];
     let globalIndex = 1;
 
     for (let cIdx = 0; cIdx < chunkFiles.length; cIdx++) {
-      jobs[jobId].progress = 28 + Math.round(((cIdx + 1) / chunkFiles.length) * 30);
-      jobs[jobId].step = `AI កំពុងស្តាប់ និងបកប្រែគ្រប់ឃ្លា (${cIdx + 1}/${chunkFiles.length})...`;
+      jobs[jobId].progress = 28 + Math.round(((cIdx + 1) / chunkFiles.length) * 32);
+      jobs[jobId].step = `AI កំពុងមើលបបូរមាត់ និងបកប្រែវគ្គទី ${cIdx + 1}/${chunkFiles.length}...`;
       const chunkBase64 = fs.readFileSync(chunkFiles[cIdx]).toString('base64');
       const offsetSec = cIdx * CHUNK_SEC;
 
-      const prompt = `ស្តាប់សំឡេងនិយាយទាំងអស់ចាប់ពីដើមដល់វិនាទីចុងក្រោយនៃឯកសារសំឡេងនេះ ហាមរំលងឃ្លាណាមួយឡើយ។
-បកប្រែការសន្ទនាទាំងអស់ទៅជាភាសាខ្មែរនិយាយខ្លី ក្បោះក្បាយ សមស្របនឹងប្រវែងបបូរមាត់និយាយរបស់តួអង្គ ក្នុងទម្រង់ SRT (00:00:00,000 --> 00:00:02,500)។
-កំណត់ម៉ោងចាប់ផ្តើម និងម៉ោងបញ្ចប់ឱ្យចំពេលតួអង្គហើបមាត់និយាយពិតប្រាកដ។
-សម្គាល់ភេទអ្នកនិយាយនៅខាងមុខឃ្លានីមួយៗដោយប្រើ [F] សម្រាប់ស្រី/ក្មេង ឬ [M] សម្រាប់ប្រុស។
-ផ្តល់តែទម្រង់ SRT សុទ្ធប៉ុណ្ណោះ។`;
+      const prompt = `មើលរូបភាពបបូរមាត់តួអង្គ និងស្តាប់សំឡេងនិយាយក្នុងវីដេអូនេះឱ្យបានច្បាស់បំផុត។
+ភារកិច្ច៖ បង្កើតទម្រង់ SRT សម្រាប់បញ្ចូលសំឡេងភាសាខ្មែរ (Lip-Sync Dubbing) ដោយគោរពតាមច្បាប់ដាច់ខាតខាងក្រោម៖
+១. ម៉ោងចាប់ផ្តើម (Start) ត្រូវតែចំវិនាទីដែលតួអង្គចាប់ផ្តើមហើបមាត់និយាយ ហើយម៉ោងបញ្ចប់ (End) ត្រូវតែចំវិនាទីដែលតួអង្គបិទមាត់ឈប់និយាយ (ឬចំពេលសំឡេងនិយាយចប់)។
+២. បកប្រែជាភាសាខ្មែរនិយាយខ្លី ក្បោះក្បាយ ឱ្យមានចំនួនព្យាង្គប្រហាក់ប្រហែលនឹងចំនួនពាក្យដើម ដើម្បីឱ្យនិយាយទាន់បបូរមាត់តួអង្គ និងត្រូវតាមកាយវិការ (ឧទាហរណ៍៖ បើតួអង្គនិយាយ ១ ពាក្យ ត្រូវបកប្រែ ១-២ ព្យាង្គ)។
+៣. ហាមរំលងឃ្លាខ្លីៗ ឬឃ្លាបញ្ជា (ដូចជា បាទ/ចាស, ចាប់ចងវាភ្លាម, លោកតា...) ឱ្យសោះ។
+៤. សម្គាល់ភេទអ្នកនិយាយនៅខាងមុខឃ្លានីមួយៗដោយប្រើ [M] សម្រាប់តួប្រុស/លោកតា ឬ [F] សម្រាប់តួស្រី/ក្មេង។
+៥. ផ្តល់តែទម្រង់ SRT សុទ្ធប៉ុណ្ណោះ កុំសរសេរពាក្យពន្យល់ផ្សេងទៀត។`;
 
-      const rawText = await callGeminiWithFallback([{ text: prompt }, { inlineData: { mimeType: 'audio/mp3', data: chunkBase64 } }], apiKeys);
+      const rawText = await callGeminiWithFallback([{ text: prompt }, { inlineData: { mimeType: 'video/mp4', data: chunkBase64 } }], apiKeys);
       const cleanText = rawText.replace(/```srt|```/g, '').trim();
       const blocks = cleanText.split(/\n\s*\n/).filter(Boolean);
 
@@ -218,33 +230,34 @@ async function runAutoVideoDub(jobId, inputPath, apiKeys) {
 
     if (combinedBlocks.length === 0) throw new Error('រកមិនឃើញសំឡេងនិយាយនៅក្នុងវីដេអូទេ!');
 
-    jobs[jobId].progress = 62;
-    jobs[jobId].step = `កំពុងបង្កើតសំឡេងនិយាយឱ្យត្រូវបបូរមាត់ (${combinedBlocks.length} ឃ្លា)...`;
+    jobs[jobId].progress = 64;
+    jobs[jobId].step = `កំពុងបង្កើតសំឡេងខ្មែរឱ្យត្រូវបបូរមាត់ (${combinedBlocks.length} ឃ្លា)...`;
     const ttsClips = [];
     for (let i = 0; i < combinedBlocks.length; i++) {
       const b = combinedBlocks[i];
-      if (i % 10 === 0) jobs[jobId].progress = 62 + Math.round((i / combinedBlocks.length) * 20);
+      if (i % 8 === 0) jobs[jobId].progress = 64 + Math.round((i / combinedBlocks.length) * 20);
       const isMale = b.dialogue.includes('[M]');
       const clipPath = path.join(workDir, `tts_${i}.mp3`);
-      const ok = await synthesizeKhmerTTS(b.dialogue, isMale ? 'male' : 'female', clipPath, '+12%');
+      const ok = await synthesizeKhmerTTS(b.dialogue, isMale ? 'male' : 'female', clipPath, '+16%');
       if (ok) {
         const ttsDur = await getAudioDurationSec(clipPath);
-        const nextStart = i + 1 < combinedBlocks.length ? combinedBlocks[i + 1].startSec : b.endSec + 0.5;
-        const slotDur = Math.max(0.7, Math.min(b.endSec - b.startSec + 0.25, nextStart - b.startSec - 0.05));
+        const nextStart = i + 1 < combinedBlocks.length ? combinedBlocks[i + 1].startSec : b.endSec + 0.3;
+        const mouthDur = Math.max(0.45, b.endSec - b.startSec);
+        const maxAllowed = Math.max(0.45, Math.min(mouthDur + 0.12, nextStart - b.startSec - 0.03));
         let tempo = 1.0;
-        if (ttsDur > slotDur && slotDur > 0) {
-          tempo = Math.min(1.45, Math.max(1.0, ttsDur / slotDur));
+        if (ttsDur > maxAllowed && maxAllowed > 0) {
+          tempo = Math.min(1.65, Math.max(1.0, ttsDur / maxAllowed));
         }
         ttsClips.push({ path: clipPath, startMs: Math.round(b.startSec * 1000), tempo });
       }
     }
     if (ttsClips.length === 0) throw new Error('មិនអាចបង្កើតសំឡេងខ្មែរបានទេ!');
 
-    jobs[jobId].progress = 85;
-    jobs[jobId].step = 'កំពុងផ្គុំសំឡេងខ្មែរតាមបបូរមាត់...';
+    jobs[jobId].progress = 86;
+    jobs[jobId].step = 'កំពុងផ្គុំសំឡេងឱ្យស៊ីចង្វាក់នឹងកាយវិការ...';
     const finalAudioPath = await mergeAudioClipsLowRam(workDir, ttsClips, audioPath);
 
-    jobs[jobId].progress = 93;
+    jobs[jobId].progress = 94;
     jobs[jobId].step = 'កំពុងភ្ជាប់សំឡេងខ្មែរចូលវីដេអូ...';
     const outFileName = `sovan_khmer_${Date.now()}.mp4`;
     const outFullPath = path.join(workRoot, outFileName);
@@ -259,7 +272,7 @@ async function runAutoVideoDub(jobId, inputPath, apiKeys) {
 
     jobs[jobId].progress = 100;
     jobs[jobId].status = 'done';
-    jobs[jobId].step = `រួចរាល់ 100% (${ttsClips.length} ឃ្លា)!`;
+    jobs[jobId].step = `រួចរាល់ 100% (${ttsClips.length} ឃ្លា ត្រូវបបូរមាត់)!`;
     jobs[jobId].downloadUrl = `/api/download/${outFileName}`;
   } catch (err) {
     jobs[jobId].status = 'error';
@@ -325,4 +338,4 @@ app.post('/api/live-interpret', upload.single('audio'), async (req, res) => {
 
 app.get('/', (req, res) => res.sendFile(path.join(publicDir, 'index.html')));
 app.listen(PORT, '0.0.0.0', () => console.log(`sovan translat Khmer running on port ${PORT}`));
-        
+          
