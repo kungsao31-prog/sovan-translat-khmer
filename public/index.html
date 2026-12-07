@@ -548,3 +548,473 @@
 </script>
 </body>
 </html>
+<!-- ===== Sovan Translate: Video Dubbing Modal (Append before </body>) ===== -->
+<style>
+  .svt-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.82);
+    backdrop-filter: blur(4px);
+    display: none;
+    justify-content: center;
+    align-items: flex-end;
+    z-index: 9999;
+    font-family: 'Kantumruy Pro', 'Noto Sans Khmer', sans-serif;
+  }
+
+  .svt-modal-overlay.svt-active {
+    display: flex;
+  }
+
+  .svt-modal-sheet {
+    background: #151f32;
+    color: #f8fafc;
+    border-top: 1px solid #25334d;
+    border-radius: 24px 24px 0 0;
+    width: 100%;
+    max-width: 480px;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 20px;
+    box-sizing: border-box;
+    animation: svtSlideUp 0.22s ease-out;
+  }
+
+  @media (min-width: 600px) {
+    .svt-modal-overlay {
+      align-items: center;
+    }
+    .svt-modal-sheet {
+      border-radius: 22px;
+      border: 1px solid #25334d;
+    }
+  }
+
+  @keyframes svtSlideUp {
+    from { transform: translateY(32px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .svt-modal-sheet * {
+    box-sizing: border-box;
+  }
+
+  .svt-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #25334d;
+  }
+
+  .svt-modal-title {
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .svt-close-btn {
+    background: #1e293b;
+    border: none;
+    color: #94a3b8;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 17px;
+    cursor: pointer;
+  }
+
+  .svt-section-box {
+    background: #0f172a;
+    border: 1px solid #25334d;
+    border-radius: 16px;
+    padding: 13px;
+    margin-bottom: 12px;
+  }
+
+  .svt-section-label {
+    font-size: 13px;
+    color: #38bdf8;
+    font-weight: 600;
+    margin-bottom: 9px;
+    display: block;
+  }
+
+  .svt-file-drop {
+    border: 1.5px dashed #334155;
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  .svt-file-drop:hover {
+    border-color: #0ea5e9;
+    background: rgba(14, 165, 233, 0.06);
+  }
+
+  .svt-file-info {
+    font-size: 13px;
+    color: #10b981;
+    margin-top: 8px;
+    font-weight: 500;
+  }
+
+  .svt-radio-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid #25334d;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+
+  .svt-radio-card.svt-selected {
+    border-color: #0ea5e9;
+    background: rgba(14, 165, 233, 0.12);
+  }
+
+  .svt-voice-x-controls {
+    display: none;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #25334d;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .svt-voice-x-controls.svt-visible {
+    display: flex;
+  }
+
+  .svt-voice-cycle-btn {
+    flex: 1;
+    background: linear-gradient(135deg, #0284c7, #0ea5e9);
+    color: #fff;
+    border: none;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .svt-preview-btn {
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #25334d;
+    padding: 10px 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+
+  .svt-quality-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .svt-quality-btn {
+    background: #1e293b;
+    border: 1px solid #25334d;
+    color: #94a3b8;
+    padding: 9px 6px;
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .svt-quality-btn strong {
+    display: block;
+    font-size: 14px;
+    color: #f8fafc;
+  }
+
+  .svt-quality-btn span {
+    font-size: 11px;
+  }
+
+  .svt-quality-btn.svt-active {
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.14);
+    color: #10b981;
+  }
+
+  .svt-progress-box {
+    display: none;
+    margin-bottom: 12px;
+  }
+
+  .svt-progress-box.svt-visible {
+    display: block;
+  }
+
+  .svt-progress-steps {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #94a3b8;
+    margin-bottom: 6px;
+  }
+
+  .svt-progress-steps span.svt-done {
+    color: #10b981;
+    font-weight: 600;
+  }
+
+  .svt-progress-bg {
+    width: 100%;
+    height: 8px;
+    background: #1e293b;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .svt-progress-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #0ea5e9, #10b981);
+    transition: width 0.3s ease;
+  }
+
+  .svt-submit-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    border: none;
+    padding: 13px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .svt-submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+</style>
+
+<div class="svt-modal-overlay" id="svtVideoModal">
+  <div class="svt-modal-sheet">
+    <div class="svt-modal-header">
+      <div class="svt-modal-title">🎬 បកប្រែ & ដាប់សំឡេងវីដេអូ</div>
+      <button type="button" class="svt-close-btn" id="svtCloseModalBtn">✕</button>
+    </div>
+
+    <div class="svt-section-box">
+      <span class="svt-section-label">១. ជ្រើសរើសវីដេអូដើម</span>
+      <div class="svt-file-drop" id="svtFileDrop">
+        📁 ចុចទីនេះដើម្បីជ្រើសរើសវីដេអូ (MP4, MOV, MKV)
+        <input type="file" id="svtVideoFileInput" accept="video/*" hidden />
+        <div class="svt-file-info" id="svtFileInfoText">មិនទាន់បានជ្រើសរើសវីដេអូនៅឡើយទេ</div>
+      </div>
+    </div>
+
+    <div class="svt-section-box">
+      <span class="svt-section-label">២. ការកំណត់សម្លេងតួអង្គ</span>
+
+      <div class="svt-radio-card svt-selected" id="svtModeAutoCard">
+        <div>
+          <strong>🤖 Auto ចាប់ភេទតួអង្គ (Gemini)</strong>
+          <div style="font-size: 12px; color: #94a3b8;">បែងចែកសំឡេងស្រី-ប្រុសដោយស្វ័យប្រវត្តិ</div>
+        </div>
+        <input type="radio" name="svtVoiceModeRadio" id="svtRadioAuto" checked />
+      </div>
+
+      <div class="svt-radio-card" id="svtModeSingleCard">
+        <div>
+          <strong>🎙️ សម្លេងតួអង្គតែមួយ (Voice X/X)</strong>
+          <div style="font-size: 12px; color: #94a3b8;">ប្តូរសម្លេងវីដេអូទាំងមូលទៅជាសំឡេងតែមួយ</div>
+        </div>
+        <input type="radio" name="svtVoiceModeRadio" id="svtRadioSingle" />
+      </div>
+
+      <div class="svt-voice-x-controls" id="svtVoiceXControls">
+        <button type="button" class="svt-voice-cycle-btn" id="svtVoiceCycleBtn">
+          Voice 1/5 • ស្រី (សុភាព)
+        </button>
+        <button type="button" class="svt-preview-btn" id="svtPreviewVoiceBtn">
+          🔊 ស្តាប់
+        </button>
+      </div>
+    </div>
+
+    <div class="svt-section-box">
+      <span class="svt-section-label">៣. ជ្រើសរើស Quality ពេល Merge វីដេអូ</span>
+      <div class="svt-quality-grid">
+        <div class="svt-quality-btn" data-svt-quality="720p">
+          <strong>720p</strong>
+          <span>លឿន (Fast)</span>
+        </div>
+        <div class="svt-quality-btn svt-active" data-svt-quality="1080p">
+          <strong>1080p</strong>
+          <span>ច្បាស់ល្អ</span>
+        </div>
+        <div class="svt-quality-btn" data-svt-quality="original">
+          <strong>High / ដើម</strong>
+          <span>គុណភាពខ្ពស់</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="svt-progress-box" id="svtProgressBox">
+      <div class="svt-progress-steps">
+        <span id="svtStep1">1. SenseVoice</span>
+        <span id="svtStep2">2. បកប្រែ AI</span>
+        <span id="svtStep3">3. ដាប់សំឡេង</span>
+        <span id="svtStep4">4. Merge</span>
+      </div>
+      <div class="svt-progress-bg">
+        <div class="svt-progress-fill" id="svtProgressFill"></div>
+      </div>
+      <div id="svtStatusText" style="font-size: 12px; color: #94a3b8; margin-top: 6px; text-align: center;">
+        កំពុងរៀបចំ...
+      </div>
+    </div>
+
+    <button type="button" class="svt-submit-btn" id="svtStartBtn">
+      ▶ ចាប់ផ្តើមបកប្រែ & Merge វីដេអូ
+    </button>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const svtVoicePresets = [
+      { id: "km_female_1", label: "ស្រី (សុភាព)" },
+      { id: "km_female_2", label: "ស្រី (រស់រវើក)" },
+      { id: "km_male_1", label: "ប្រុស (ធ្ងន់)" },
+      { id: "km_male_2", label: "ប្រុស (យុវវ័យ)" },
+      { id: "km_narrator", label: "អ្នកនិទានរឿង" }
+    ];
+
+    let svtVoiceIdx = 0;
+    let svtVoiceMode = "auto";
+    let svtQuality = "1080p";
+    let svtVideoFile = null;
+
+    const modal = document.getElementById("svtVideoModal");
+    const fileInput = document.getElementById("svtVideoFileInput");
+    const fileInfoText = document.getElementById("svtFileInfoText");
+    const autoCard = document.getElementById("svtModeAutoCard");
+    const singleCard = document.getElementById("svtModeSingleCard");
+    const voiceXControls = document.getElementById("svtVoiceXControls");
+    const voiceCycleBtn = document.getElementById("svtVoiceCycleBtn");
+    const startBtn = document.getElementById("svtStartBtn");
+
+    // មុខងារបើក/បិទ Modal អាចហៅពីប៊ូតុងចាស់ «បកប្រែវីដេអូ» បាន
+    window.openSvtVideoModal = function () {
+      modal.classList.add("svt-active");
+    };
+
+    window.closeSvtVideoModal = function () {
+      modal.classList.remove("svt-active");
+    };
+
+    // ព្យាយាមភ្ជាប់ទៅប៊ូតុងចាស់ដែលមានពាក្យ «បកប្រែវីដេអូ» ដោយស្វ័យប្រវត្តិ
+    document.querySelectorAll("button, .btn, [role='button']").forEach((el) => {
+      if (el.id !== "svtStartBtn" && el.textContent && el.textContent.includes("បកប្រែវីដេអូ")) {
+        el.addEventListener("click", (e) => {
+          e.preventDefault();
+          window.openSvtVideoModal();
+        });
+      }
+    });
+
+    document.getElementById("svtCloseModalBtn").addEventListener("click", window.closeSvtVideoModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) window.closeSvtVideoModal();
+    });
+
+    document.getElementById("svtFileDrop").addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      svtVideoFile = file;
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
+      fileInfoText.textContent = `✅ ${file.name} (${sizeMB} MB)`;
+    });
+
+    function applyVoiceMode(mode) {
+      svtVoiceMode = mode;
+      if (mode === "auto") {
+        autoCard.classList.add("svt-selected");
+        document.getElementById("svtRadioAuto").checked = true;
+        singleCard.classList.remove("svt-selected");
+        voiceXControls.classList.remove("svt-visible");
+      } else {
+        singleCard.classList.add("svt-selected");
+        document.getElementById("svtRadioSingle").checked = true;
+        autoCard.classList.remove("svt-selected");
+        voiceXControls.classList.add("svt-visible");
+      }
+    }
+
+    autoCard.addEventListener("click", () => applyVoiceMode("auto"));
+    singleCard.addEventListener("click", () => applyVoiceMode("single"));
+
+    voiceCycleBtn.addEventListener("click", () => {
+      svtVoiceIdx = (svtVoiceIdx + 1) % svtVoicePresets.length;
+      const current = svtVoicePresets[svtVoiceIdx];
+      voiceCycleBtn.textContent = `Voice ${svtVoiceIdx + 1}/${svtVoicePresets.length} • ${current.label}`;
+    });
+
+    document.getElementById("svtPreviewVoiceBtn").addEventListener("click", () => {
+      const current = svtVoicePresets[svtVoiceIdx];
+      alert(`សំឡេងជ្រើសរើស៖ ${current.label} (${current.id})`);
+    });
+
+    document.querySelectorAll(".svt-quality-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".svt-quality-btn").forEach((b) => b.classList.remove("svt-active"));
+        btn.classList.add("svt-active");
+        svtQuality = btn.getAttribute("data-svt-quality");
+      });
+    });
+
+    function setSvtProgress(percent, stepId, statusMsg) {
+      document.getElementById("svtProgressFill").style.width = percent + "%";
+      if (stepId) document.getElementById(stepId).classList.add("svt-done");
+      document.getElementById("svtStatusText").textContent = statusMsg;
+    }
+
+    startBtn.addEventListener("click", async () => {
+      if (!svtVideoFile) {
+        alert("សូមជ្រើសរើសវីដេអូជាមុនសិន!");
+        return;
+      }
+
+      startBtn.disabled = true;
+      document.getElementById("svtProgressBox").classList.add("svt-visible");
+
+      const formData = new FormData();
+      formData.append("video", svtVideoFile);
+      formData.append("voice_mode", svtVoiceMode);
+      formData.append("selected_voice_id", svtVoicePresets[svtVoiceIdx].id);
+      formData.append("merge_quality", svtQuality);
+      formData.append("use_sensevoice", "true");
+
+      // កែ URL ខាងក្រោមទៅតាម Endpoint Backend របស់អ្នក ប្រសិនបើមានរួចហើយ
+      // const res = await fetch("/api/translate-video", { method: "POST", body: formData });
+
+      setSvtProgress(25, "svtStep1", "កំពុងទាញអត្ថបទដោយ SenseVoice...");
+      await new Promise((r) => setTimeout(r, 700));
+      setSvtProgress(55, "svtStep2", "កំពុងបកប្រែ និងចាប់ភេទតួអង្គ...");
+      await new Promise((r) => setTimeout(r, 700));
+      setSvtProgress(80, "svtStep3", "កំពុងបង្កើតសំឡេងដាប់ភាសាខ្មែរ...");
+      await new Promise((r) => setTimeout(r, 700));
+      setSvtProgress(100, "svtStep4", `រួចរាល់! Merge Quality: ${svtQuality}`);
+
+      startBtn.disabled = false;
+      startBtn.textContent = "▶ ចាប់ផ្តើមបកប្រែ & Merge វីដេអូ";
+    });
+  })();
+</script>
+<!-- ===== End Sovan Translate: Video Dubbing Modal ===== -->
+  
