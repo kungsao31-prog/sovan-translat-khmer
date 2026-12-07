@@ -1,296 +1,57 @@
 'use strict';
-const express = require('express');
-const cors = require('cors');
-const multer = require('multer');
-const fs = require('fs');
-const path = require('path');
-const { execFile } = require('child_process');
-const { promisify } = require('util');
-const crypto = require('crypto');
-
-const execFileAsync = promisify(execFile);
-const app = express();
-
-const PORT = Number(process.env.PORT || 10000);
-const ROOT = __dirname;
-const PUBLIC_DIR = path.join(ROOT, 'public');
-const WORK_ROOT = path.join(ROOT, 'tmp_work');
-const OUTPUT_DIR = path.join(ROOT, 'outputs');
-
-for (const dir of [PUBLIC_DIR, WORK_ROOT, OUTPUT_DIR]) {
-  fs.mkdirSync(dir, { recursive: true });
-}
-
-app.use(cors());
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
-app.use(express.static(PUBLIC_DIR));
-app.use('/downloads', express.static(OUTPUT_DIR));
-
-const MAX_FILE_MB = Number(process.env.MAX_FILE_MB || 500);
-const MAX_FILES = Number(process.env.MAX_FILES || 20);
-const CHUNK_SECONDS = Math.max(20, Math.min(60, Number(process.env.CHUNK_SECONDS || 45)));
-
-const upload = multer({
-  dest: WORK_ROOT,
-  limits: { fileSize: MAX_FILE_MB * 1024 * 1024, files: MAX_FILES }
-});
-
-const jobs = new Map();
-const VALID_MODELS = (process.env.GEMINI_MODELS || 'gemini-2.5-flash-lite,gemini-2.5-flash')
-  .split(',')
-  .map(s => s.trim())
-  .filter(Boolean);
-
-function safeRemove(targetPath) {
-  try {
-    if (targetPath && fs.existsSync(targetPath)) {
-      fs.rmSync(targetPath, { recursive: true, force: true });
-    }
-  } catch (_) {}
-}
-
-function cleanText(str) {
-  return String(str || '').replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim();
-}
-
-function parseKeys(input) {
-  let list = [];
-  try {
-    const parsed = typeof input === 'string' ? JSON.parse(input) : input;
-    list = Array.isArray(parsed) ? parsed : [parsed];
-  } catch (_) {
-    list = String(input || '').split(',');
+const express=require('express');
+const cors=require('cors');
+const multer=require('multer');
+const fs=require('fs');
+const path=require('path');
+const crypto=require('crypto');
+const {execFile}=require('child_process');
+const {promisify}=require('util');
+const ffmpeg=require('ffmpeg-static');
+const ffprobe=require('ffprobe-static');
+const execFileAsync=promisify(execFile);
+const app=express(),PORT=Number(process.env.PORT||10000);
+const ROOT=__dirname, PUBLIC=path.join(ROOT,'public'), WORK=path.join(ROOT,'tmp_work'), OUT=path.join(ROOT,'outputs');
+for(const d of [PUBLIC,WORK,OUT])fs.mkdirSync(d,{recursive:true});
+app.use(cors());app.use(express.json({limit:'10mb'}));app.use(express.static(PUBLIC));app.use('/downloads',express.static(OUT));
+const CHUNK=Math.max(20,Math.min(60,Number(process.env.CHUNK_SECONDS||45)));
+const upload=multer({dest:WORK,limits:{fileSize:Number(process.env.MAX_FILE_MB||500)*1024*1024,files:Number(process.env.MAX_FILES||20)}});
+const jobs=new Map();
+function keysFrom(req){let v=req.body?.apiKeys||req.headers['x-api-keys']||[];if(typeof v==='string'){try{v=JSON.parse(v)}catch{v=v.split(',')}}if(!Array.isArray(v))v=[v];if(process.env.GEMINI_API_KEY)v.push(process.env.GEMINI_API_KEY);return [...new Set(v.map(x=>String(x||'').trim()).filter(Boolean))]}
+async function run(bin,args,timeout=120000){return execFileAsync(bin,args,{timeout,maxBuffer:20*1024*1024})}
+async function duration(file){const r=await run(ffprobe.path,['-v','error','-show_entries','format=duration','-of','default=nw=1:nk=1',file],30000);return Number(r.stdout.trim())}
+async function geminiAudio(mp3,key,lang){const b64=fs.readFileSync(mp3).toString('base64');const prompt='Listen to this audio. Transcribe the spoken dialogue and translate it naturally into Khmer. Return ONLY valid JSON array. Each item: {"start":number,"end":number,"source":"original words","km":"complete Khmer translation"}. Times are seconds relative to this audio clip. Preserve all Khmer Unicode vowel marks and subscripts. Source language: '+lang+'. If no speech, return [].';
+const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'audio/mpeg',data:b64}}]}],generationConfig:{temperature:0.1,responseMimeType:'application/json'}})});
+const data=await r.json();if(!r.ok)throw new Error(data?.error?.message||'Gemini HTTP '+r.status);
+const raw=data?.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'[]';const arr=JSON.parse(raw.replace(/```json|\`\`\`/g,'').trim());return Array.isArray(arr)?arr:[]}
+function srtTime(n){const ms=Math.max(0,Math.round(n*1000)),h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000),x=ms%1000;return [h,m,s].map(v=>String(v).padStart(2,'0')).join(':')+','+String(x).padStart(3,'0')}
+function saveSrt(cues,file){fs.writeFileSync(file,'\uFEFF'+cues.map((c,i)=>(i+1)+'\n'+srtTime(c.start)+' --> '+srtTime(c.end)+'\n'+c.text+'\n').join('\n'),'utf8')}
+app.get('/api/health',(_q,res)=>res.json({ok:true,service:'Sovan Translate Khmer',chunkSeconds:CHUNK,features:{multiUpload:true,chunking:true,geminiAudioToKhmer:true,srtExport:true,ocrBlur:false,ttsDubbing:false,lipSync:false,offlineAi:false}}));
+app.get('/api/status/:id',(q,res)=>{const j=jobs.get(q.params.id);if(!j)return res.status(404).json({error:'រកមិនឃើញការងារ'});res.json(j)});
+app.post('/api/video/process',upload.array('videos',Number(process.env.MAX_FILES||20)),async(req,res)=>{
+ if(!req.files?.length)return res.status(400).json({error:'សូមជ្រើសរើសវីដេអូ'});
+ const apiKeys=keysFrom(req);if(!apiKeys.length){req.files.forEach(f=>fs.rmSync(f.path,{force:true}));return res.status(400).json({error:'សូមបញ្ចូល Gemini API Key ឬកំណត់ GEMINI_API_KEY នៅ Render'})}
+ const id='sv_'+Date.now()+'_'+crypto.randomBytes(3).toString('hex'),dir=path.join(OUT,id);fs.mkdirSync(dir,{recursive:true});
+ jobs.set(id,{id,status:'processing',progress:0,step:'ទទួលបានឯកសារវីដេអូ',files:req.files.length,createdAt:new Date().toISOString()});
+ res.status(202).json({id,status:'processing',statusUrl:'/api/status/'+id});
+ (async()=>{try{
+  let all=[],done=0,total=0;const lang=String(req.body.sourceLang||'auto');
+  for(const f of req.files){const d=await duration(f.path);total+=Math.ceil(d/CHUNK); }
+  let n=0;
+  for(let fi=0;fi<req.files.length;fi++){const f=req.files[fi],d=await duration(f.path),name=path.parse(f.originalname).name.replace(/[^\p{L}\p{N}_-]/gu,'_');
+   for(let start=0;start<d;start+=CHUNK){n++;const len=Math.min(CHUNK,d-start),mp3=path.join(WORK,id+'_'+n+'.mp3');
+    jobs.set(id,{...jobs.get(id),progress:Math.round(done/total*100),step:'កំពុងបំបែកសំឡេង '+n+'/'+total});
+    await run(ffmpeg,['-y','-ss',String(start),'-i',f.path,'-t',String(len),'-vn','-ac','1','-ar','16000','-b:a','48k',mp3],120000);
+    let cues=[],lastErr;
+    for(const key of apiKeys){try{cues=await geminiAudio(mp3,key,lang);lastErr=null;break}catch(e){lastErr=e;if(!/429|quota|API key|403/i.test(e.message))break}}
+    if(lastErr)throw lastErr;
+    for(const c of cues){const st=Math.max(0,Number(c.start)||0),en=Math.max(st+0.2,Number(c.end)||st+2);if(c.km)all.push({start:start+st,end:start+en,text:String(c.km).trim()})}
+    fs.rmSync(mp3,{force:true});done++;jobs.set(id,{...jobs.get(id),progress:Math.round(done/total*100),step:'បានបកប្រែ '+done+'/'+total+' កង់'});
+   }
+   fs.rmSync(f.path,{force:true});
   }
-  if (process.env.GEMINI_API_KEY) list.push(process.env.GEMINI_API_KEY);
-  return [...new Set(list.map(k => String(k || '').trim()).filter(Boolean))];
-}
-
-function setJob(id, patch) {
-  const prev = jobs.get(id);
-  if (prev) jobs.set(id, { ...prev, ...patch, updatedAt: new Date().toISOString() });
-}
-
-async function runFfmpeg(args, timeout = 0) {
-  return execFileAsync(process.env.FFMPEG_PATH || 'ffmpeg', args, {
-    timeout,
-    maxBuffer: 20 * 1024 * 1024
-  });
-}
-
-async function getDuration(filePath) {
-  const { stdout } = await execFileAsync(
-    process.env.FFPROBE_PATH || 'ffprobe',
-    ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=noprint_wrappers=1:nokey=1', filePath],
-    { timeout: 30000 }
-  );
-  const sec = Number(stdout.trim());
-  if (!Number.isFinite(sec) || sec <= 0) throw new Error('មិនអាចអានប្រវែងវីដេអូបានទេ');
-  return sec;
-}
-
-async function askGemini(parts, apiKeys) {
-  const keys = parseKeys(apiKeys);
-  if (!keys.length) throw new Error('សូមកំណត់ GEMINI_API_KEY ជាមុនសិន');
-  let lastErr = 'មិនអាចភ្ជាប់ Gemini API បានទេ';
-
-  for (const key of keys) {
-    for (const model of VALID_MODELS) {
-      try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts }],
-            generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
-          })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          lastErr = data?.error?.message || `HTTP ${res.status}`;
-          if ([400, 403, 404, 429].includes(res.status)) break;
-          continue;
-        }
-        const out = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n').trim();
-        if (out) return out;
-      } catch (err) {
-        lastErr = err.message;
-      }
-    }
-  }
-  throw new Error(lastErr);
-}
-
-app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, mode: 'clean-core', chunkSeconds: CHUNK_SECONDS });
+  all.sort((a,b)=>a.start-b.start);const srt=path.join(dir,'khmer_subtitles.srt');saveSrt(all,srt);
+  jobs.set(id,{...jobs.get(id),status:'completed',progress:100,step:'បញ្ចប់ការបកប្រែ និងបង្កើត Subtitle SRT',cues:all.length,subtitleUrl:'/downloads/'+id+'/khmer_subtitles.srt',note:'លទ្ធផលនេះជាអក្សរខ្មែរ SRT ប៉ុណ្ណោះ។ OCR blur, voice dubbing, MP4 export និង lip-sync មិនទាន់មាននៅក្នុង build នេះ។'});
+ }catch(e){jobs.set(id,{...jobs.get(id),status:'failed',error:e.message,step:'ការងារបរាជ័យ'});for(const f of req.files)fs.rmSync(f.path,{force:true})}})();
 });
-
-app.get('/api/status/:id', (req, res) => {
-  const job = jobs.get(req.params.id);
-  if (!job) return res.status(404).json({ status: 'error', error: 'រកមិនឃើញកិច្ចការទេ' });
-  res.json(job);
-});
-
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Clean Core Server running on port ${PORT}`);
-});
-'use strict';
-const fs = require('fs');
-const path = require('path');
-const { execFile } = require('child_process');
-const { promisify } = require('util');
-
-const execFileAsync = promisify(execFile);
-
-const EDGE_VOICES = {
-  km: { male: 'km-KH-PisethNeural', female: 'km-KH-SreymomNeural' },
-  zh: { male: 'zh-CN-YunxiNeural', female: 'zh-CN-XiaoxiaoNeural' },
-  en: { male: 'en-US-GuyNeural', female: 'en-US-JennyNeural' },
-  th: { male: 'th-TH-NiwatNeural', female: 'th-TH-PremwadeeNeural' },
-  vi: { male: 'vi-VN-NamMinhNeural', female: 'vi-VN-HoaiMyNeural' },
-  ko: { male: 'ko-KR-InJoonNeural', female: 'ko-KR-SunHiNeural' },
-  ja: { male: 'ja-JP-KeitaNeural', female: 'ja-JP-NanamiNeural' },
-  fr: { male: 'fr-FR-HenriNeural', female: 'fr-FR-DeniseNeural' },
-  id: { male: 'id-ID-ArdiNeural', female: 'id-ID-GadisNeural' },
-  ms: { male: 'ms-MY-OsmanNeural', female: 'ms-MY-YasminNeural' }
-};
-
-function cleanLine(text) {
-  return String(text || '').replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim();
-}
-
-function parseJsonArray(raw) {
-  const cleaned = String(raw || '').replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
-  const start = cleaned.indexOf('[');
-  const end = cleaned.lastIndexOf(']');
-  if (start < 0 || end <= start) throw new Error('ទម្រង់ JSON array មិនត្រឹមត្រូវ');
-  const arr = JSON.parse(cleaned.slice(start, end + 1));
-  if (!Array.isArray(arr)) throw new Error('ទិន្នន័យមិនមែនជា array');
-  return arr;
-}
-
-function formatSrtTime(sec) {
-  const totalMs = Math.max(0, Math.round(sec * 1000));
-  const h = Math.floor(totalMs / 3600000);
-  const m = Math.floor((totalMs % 3600000) / 60000);
-  const s = Math.floor((totalMs % 60000) / 1000);
-  const ms = totalMs % 1000;
-  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')},${String(ms).padStart(3, '0')}`;
-}
-
-function saveSrtFile(cues, srtPath) {
-  const content = cues
-    .map((c, idx) => `${idx + 1}\n${formatSrtTime(c.start)} --> ${formatSrtTime(c.end)}\n${c.text}\n`)
-    .join('\n');
-  fs.writeFileSync(srtPath, '\uFEFF' + content, 'utf8');
-}
-
-async function generateVoice(text, voiceType, outFile, langCode = 'km') {
-  const safeText = cleanLine(text).replace(/["'*#\[\]]/g, '');
-  if (!safeText) throw new Error('អត្ថបទសម្រាប់បង្កើតសំឡេងទទេ');
-
-  const voiceGroup = EDGE_VOICES[String(langCode || 'km').toLowerCase()] || EDGE_VOICES.km;
-  const voiceName = voiceGroup[voiceType === 'male' ? 'male' : 'female'] || voiceGroup.female;
-
-  const candidates = [
-    ['edge-tts', ['--voice', voiceName, '--text', safeText, '--write-media', outFile]],
-    ['python3', ['-m', 'edge_tts', '--voice', voiceName, '--text', safeText, '--write-media', outFile]]
-  ];
-
-  for (const [bin, args] of candidates) {
-    try {
-      await execFileAsync(bin, args, { timeout: 60000 });
-      if (fs.existsSync(outFile) && fs.statSync(outFile).size > 200) return outFile;
-    } catch (_) {}
-  }
-
-  throw new Error('មិនអាចបង្កើតសំឡេង TTS បានទេ សូមពិនិត្យ edge-tts');
-}
-
-module.exports = {
-  EDGE_VOICES,
-  cleanLine,
-  parseJsonArray,
-  formatSrtTime,
-  saveSrtFile,
-  generateVoice
-};
-    'use strict';
-const fs = require('fs');
-const path = require('path');
-const crypto = require('crypto');
-
-function escapeFilterText(input) {
-  return String(input || '')
-    .replace(/\\/g, '\\\\')
-    .replace(/:/g, '\\:')
-    .replace(/'/g, "\\'")
-    .replace(/%/g, '\\%');
-}
-
-function buildVideoFilterArgs(inputVideo, dubAudio, options, outputDir, jobId, index) {
-  const outName = `sovan_khmer_${jobId}_${index}.mp4`;
-  const outPath = path.join(outputDir, outName);
-  const title = String(options?.title || '').replace(/\s+/g, ' ').trim().slice(0, 100);
-  const logoPath = options?.logoPath && fs.existsSync(options.logoPath) ? options.logoPath : null;
-  const duration = Math.max(1, Number(options?.duration || 1));
-
-  const args = ['-y', '-i', inputVideo, '-i', dubAudio];
-  const drawTitle = title
-    ? `drawtext=text='${escapeFilterText(title)}':fontcolor=white:fontsize=34:borderw=3:bordercolor=black:x=(w-text_w)/2:y=35`
-    : '';
-
-  if (logoPath) {
-    args.push('-i', logoPath);
-    const baseNode = drawTitle ? `[0:v]${drawTitle}[base]` : `[0:v]null[base]`;
-    args.push(
-      '-filter_complex',
-      `${baseNode};[2:v]scale=150:-1[logo];[base][logo]overlay=x=20:y='(H-h)*mod(t,300)/300'[vout]`,
-      '-map', '[vout]',
-      '-map', '1:a'
-    );
-  } else {
-    if (drawTitle) args.push('-vf', drawTitle);
-    args.push('-map', '0:v', '-map', '1:a');
-  }
-
-  args.push(
-    '-c:v', 'libx264',
-    '-preset', 'veryfast',
-    '-crf', '23',
-    '-c:a', 'aac',
-    '-b:a', '128k',
-    '-t', String(duration),
-    '-movflags', '+faststart',
-    outPath
-  );
-
-  return { args, outName, outPath };
-}
-
-function createSeriesJob(files, body, jobsMap, runnerFn) {
-  const jobId = `sv_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
-  const options = {
-    voiceType: body?.voiceType === 'male' ? 'male' : 'female',
-    title: body?.title || '',
-    logoPath: body?.logoPath || null
-  };
-
-  jobsMap.set(jobId, {
-    status: 'processing',
-    progress: 1,
-    step: 'កំពុងចាប់ផ្តើមដំណើរការស៊េរីវីដេអូ...',
-    createdAt: new Date().toISOString()
-  });
-
-  setImmediate(() => runnerFn(jobId, files, options, body?.apiKeys));
-  return jobId;
-}
-
-module.exports = {
-  escapeFilterText,
-  buildVideoFilterArgs,
-  createSeriesJob
-};
-         
+app.listen(PORT,'0.0.0.0',()=>console.log('Sovan Translate Khmer API listening on '+PORT));
