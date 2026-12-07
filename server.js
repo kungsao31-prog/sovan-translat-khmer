@@ -35,7 +35,7 @@ async function geminiAudio(mp3,keys,lang){
     const arr=JSON.parse(raw.replace(/```json|```/g,'').trim());return Array.isArray(arr)?arr:[];
    }catch(e){
     lastError=e;const transient=[408,429,500,502,503,504].includes(e.status)||/high demand|overload|temporarily unavailable|timeout|fetch failed/i.test(e.message);
-    if(transient&&attempt<2){await new Promise(resolve=>setTimeout(resolve(1000*Math.pow(2,attempt))));continue;}
+    if(transient&&attempt<2){await new Promise(resolve=>setTimeout(resolve,1000*Math.pow(2,attempt)));continue;}
     break;
    }
   }
