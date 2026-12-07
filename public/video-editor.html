@@ -32,7 +32,7 @@
 <div style="flex:1"><div id="coverInfo" class="small">មិនទាន់មានរូប Cover ទេ</div><button type="button" id="clearCover" class="secondary" style="margin-top:8px;padding:7px 10px">លុប Cover</button></div>
 </div><div class="small">រូប Cover សម្រាប់ Poster/thumbnail មិនមែនជារូបបញ្ចូលក្នុងវីដេអូដោយស្វ័យប្រវត្តិទេ។</div></div>
 <div class="card"><div class="label">✍️ ចំណងជើងរឿង</div><input id="titleInput" placeholder="សរសេរចំណងជើងរឿង..." maxlength="100"><div class="label">📝 អក្សរខ្មែរលើវីដេអូ</div><textarea id="subtitleInput" placeholder="បញ្ចូលអត្ថបទខ្មែរ..."></textarea><div class="label">រូប Logo / watermark</div><input id="logoInput" type="file" accept="image/*"><label class="small">អាចបង្រួម/ពង្រីកតាមទំហំ preview នៅជំហានកែសម្រួល</label></div>
-<div class="card"><div class="label">⚙️ កំណត់ការបកប្រែ</div><select id="sourceLang"><option value="auto">ស្គាល់ភាសាដោយស្វ័យប្រវត្តិ</option><option value="zh">ចិន</option><option value="en">អង់គ្លេស</option><option value="th">ថៃ</option><option value="vi">វៀតណាម</option><option value="ko">កូរ៉េ</option><option value="ja">ជប៉ុន</option><option value="fr">បារាំង</option><option value="id">ឥណ្ឌូនេស៊ី</option><option value="ms">ម៉ាឡេស៊ី</option></select><select id="voice"><option value="male">សំឡេងប្រុសខ្មែរ</option><option value="female">សំឡេងស្រីខ្មែរ</option></select><label class="small"><input type="checkbox" id="autoBlur" checked> ព្រិលអក្សរបរទេសដោយស្វ័យប្រវត្តិ (ត្រូវការ OCR backend)</label></div>
+<div class="card"><div class="label">🔑 Gemini API Keys (អាចដាក់ច្រើន)</div><textarea id="apiKeysInput" placeholder="បញ្ចូល API Key មួយក្នុងមួយបន្ទាត់"></textarea><div class="small">ប្រព័ន្ធនឹងសាកល្បង Key បន្ទាប់នៅពេល Key មុនបរាជ័យ។ ការប្រើប្រាស់ត្រូវគោរព quota របស់ API។</div><div class="label">⚙️ កំណត់ការបកប្រែ</div><select id="sourceLang"><option value="auto">ស្គាល់ភាសាដោយស្វ័យប្រវត្តិ</option><option value="zh">ចិន</option><option value="en">អង់គ្លេស</option><option value="th">ថៃ</option><option value="vi">វៀតណាម</option><option value="ko">កូរ៉េ</option><option value="ja">ជប៉ុន</option><option value="fr">បារាំង</option><option value="id">ឥណ្ឌូនេស៊ី</option><option value="ms">ម៉ាឡេស៊ី</option></select><select id="voice"><option value="male">សំឡេងប្រុសខ្មែរ</option><option value="female">សំឡេងស្រីខ្មែរ</option></select><label class="small"><input type="checkbox" id="autoBlur" checked> ព្រិលអក្សរបរទេសដោយស្វ័យប្រវត្តិ (ត្រូវការ OCR backend)</label></div>
 </aside>
 </div>
 <div class="card timeline"><div class="label">📚 បញ្ជីការងារវីដេអូ</div><div class="queue" id="queue"><div class="small">មិនទាន់មានវីដេអូក្នុងបញ្ជីទេ</div></div><div class="progress"><i id="progressFill"></i></div><div class="small" id="progressText">ត្រៀមរួចរាល់ · 0%</div>
@@ -70,6 +70,27 @@ document.getElementById('titleInput').addEventListener('input',e=>document.getEl
 document.getElementById('subtitleInput').addEventListener('input',e=>document.getElementById('subtitleOverlay').textContent=e.target.value);
 document.getElementById('logoInput').addEventListener('change',e=>{const f=e.target.files[0],img=document.getElementById('logoOverlay');if(!f){img.hidden=true;return;}if(img.dataset.url)URL.revokeObjectURL(img.dataset.url);img.dataset.url=URL.createObjectURL(f);img.src=img.dataset.url;img.hidden=false;});
 document.getElementById('clearBtn').onclick=()=>{files=[];chunks=[];input.value='';if(currentUrl)URL.revokeObjectURL(currentUrl);video.removeAttribute('src');video.hidden=true;document.getElementById('emptyPreview').hidden=false;segments.innerHTML='<span class="small">មិនទាន់មានវីដេអូ</span>';document.getElementById('chunkCount').textContent='0';renderQueue();};
-document.getElementById('processBtn').onclick=()=>{document.getElementById('progressText').textContent='Backend AI មិនទាន់ភ្ជាប់ OCR / Translation / TTS / MP4 Export ទេ។ សូមកុំចាកចេញពីទំព័រនេះជាការរំពឹងថាការបកប្រែបានចាប់ផ្ដើម។';document.getElementById('progressFill').style.width='0%';};
+document.getElementById('processBtn').onclick=async()=>{
+ if(!files.length){document.getElementById('progressText').textContent='សូមជ្រើសរើសវីដេអូជាមុន';return;}
+ const keyText=document.getElementById('apiKeysInput').value.trim();
+ if(!keyText){document.getElementById('progressText').textContent='សូមបញ្ចូល Gemini API Key មួយ ឬច្រើន';return;}
+ const btn=document.getElementById('processBtn');btn.disabled=true;btn.textContent='កំពុងបញ្ជូន...';
+ document.getElementById('progressFill').style.width='2%';
+ const fd=new FormData();files.forEach(f=>fd.append('videos',f.file,f.name));
+ fd.append('apiKeys',JSON.stringify(keyText.split(/\\n|,|;/).map(x=>x.trim()).filter(Boolean)));
+ fd.append('sourceLang',document.getElementById('sourceLang').value);
+ try{
+  const response=await fetch('/api/video/process',{method:'POST',body:fd});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||'Upload failed');
+  document.getElementById('progressText').textContent='បានទទួលការងារ '+data.id+' · កំពុងដំណើរការ';
+  const poll=async()=>{const sres=await fetch(data.statusUrl);const st=await sres.json();
+   document.getElementById('progressFill').style.width=(st.progress||0)+'%';
+   document.getElementById('progressText').textContent=(st.step||st.status)+' · '+(st.progress||0)+'%';
+   if(st.status==='completed'){document.getElementById('progressText').innerHTML='រួចរាល់ · '+st.cues+' ប្រយោគ · <a style="color:#42e6df" href="'+st.subtitleUrl+'" download>ទាញយក Khmer SRT</a><br>'+escapeHtml(st.note||'');btn.disabled=false;btn.textContent='▶ ចាប់ផ្ដើមបកប្រែអូតូ';return;}
+   if(st.status==='failed'){document.getElementById('progressText').textContent='បរាជ័យ៖ '+st.error;btn.disabled=false;btn.textContent='▶ សាកល្បងម្ដងទៀត';return;}
+   setTimeout(poll,2500);
+  };poll();
+ }catch(e){document.getElementById('progressText').textContent='កំហុស៖ '+e.message;btn.disabled=false;btn.textContent='▶ សាកល្បងម្ដងទៀត';}
+};
 document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tool]').forEach(x=>x.classList.remove('active'));document.querySelectorAll('[data-tool="'+b.dataset.tool+'"]').forEach(x=>x.classList.add('active'));}));
 </script></body></html>
