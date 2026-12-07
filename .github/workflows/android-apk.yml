@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - 'app/**'
+      - 'public/**'
+      - 'server.js'
+      - 'package.json'
       - '*.gradle.kts'
       - 'gradle.properties'
       - '.github/workflows/android-apk.yml'
@@ -36,4 +39,4 @@ jobs:
           name: sovan-translate-khmer-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 90
