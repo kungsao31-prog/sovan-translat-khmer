@@ -22,6 +22,17 @@ class MainActivity : ComponentActivity() {
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var pendingWebPermission: PermissionRequest? = null
 
+    private val permissionLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
+        val pending = pendingWebPermission
+        if (pending != null && results.values.all { it }) {
+            pending.grant(pending.resources)
+        } else {
+            pending?.deny()
+            Toast.makeText(this, "សូមអនុញ្ញាត Microphone ដើម្បីប្រើការសន្ទនា", Toast.LENGTH_LONG).show()
+        }
+        pendingWebPermission = null
+    }
+
     private val filePicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val data = result.data
         val uris = when {
@@ -74,25 +85,12 @@ class MainActivity : ComponentActivity() {
                 if (needsCamera && ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) missing.add(Manifest.permission.CAMERA)
                 if (missing.isEmpty()) request.grant(request.resources) else {
                     pendingWebPermission = request
-                    requestPermissions(missing.toTypedArray(), 42)
+                    permissionLauncher.launch(missing.toTypedArray())
                 }
             }
         }
         if (savedInstanceState == null) webView.loadUrl("https://sovan-translat-khmer.onrender.com/")
         else webView.restoreState(savedInstanceState)
-    }
-
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == 42) {
-            val allowed = grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }
-            val pending = pendingWebPermission
-            if (allowed && pending != null) pending.grant(pending.resources) else {
-                pending?.deny()
-                Toast.makeText(this, "សូមអនុញ្ញាត Microphone ដើម្បីប្រើការសន្ទនា", Toast.LENGTH_LONG).show()
-            }
-            pendingWebPermission = null
-        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
