@@ -24,6 +24,13 @@
 <div class="timeline card"><div class="label">កង់វីដេអូ · CHUNKS</div><div class="segments" id="segments"><span class="small">មិនទាន់មានវីដេអូ</span></div><div class="small" id="timeLabel">00:00 / 00:00</div></div></div>
 <aside class="side">
 <div class="card"><div class="label">📁 បញ្ចូលវីដេអូ</div><label class="filepick" for="videos">＋ ជ្រើសវីដេអូច្រើន</label><input id="videos" type="file" accept="video/*" multiple hidden><div class="small" id="fileInfo">ជ្រើសរើសឯកសារ MP4 / MOV / WebM</div><div class="small">កាត់ជាកង់ៗ 45 វិនាទី សម្រាប់រៀបចំដំណើរការ។ ឯកសារដើមមិនត្រូវបានផ្លាស់ប្ដូរ។</div></div>
+<div class="card"><div class="label">🖼️ ដាក់រូប Cover / Poster រឿង</div>
+<label class="filepick" for="coverInput">＋ ជ្រើសរើសរូប Cover</label>
+<input id="coverInput" type="file" accept="image/*" hidden>
+<div style="display:flex;gap:10px;align-items:center;margin-top:9px">
+<img id="coverPreview" alt="Cover preview" hidden style="width:86px;height:120px;object-fit:cover;border:1px solid #42e6df;border-radius:10px">
+<div style="flex:1"><div id="coverInfo" class="small">មិនទាន់មានរូប Cover ទេ</div><button type="button" id="clearCover" class="secondary" style="margin-top:8px;padding:7px 10px">លុប Cover</button></div>
+</div><div class="small">រូប Cover សម្រាប់ Poster/thumbnail មិនមែនជារូបបញ្ចូលក្នុងវីដេអូដោយស្វ័យប្រវត្តិទេ។</div></div>
 <div class="card"><div class="label">✍️ ចំណងជើងរឿង</div><input id="titleInput" placeholder="សរសេរចំណងជើងរឿង..." maxlength="100"><div class="label">📝 អក្សរខ្មែរលើវីដេអូ</div><textarea id="subtitleInput" placeholder="បញ្ចូលអត្ថបទខ្មែរ..."></textarea><div class="label">រូប Logo / watermark</div><input id="logoInput" type="file" accept="image/*"><label class="small">អាចបង្រួម/ពង្រីកតាមទំហំ preview នៅជំហានកែសម្រួល</label></div>
 <div class="card"><div class="label">⚙️ កំណត់ការបកប្រែ</div><select id="sourceLang"><option value="auto">ស្គាល់ភាសាដោយស្វ័យប្រវត្តិ</option><option value="zh">ចិន</option><option value="en">អង់គ្លេស</option><option value="th">ថៃ</option><option value="vi">វៀតណាម</option><option value="ko">កូរ៉េ</option><option value="ja">ជប៉ុន</option><option value="fr">បារាំង</option><option value="id">ឥណ្ឌូនេស៊ី</option><option value="ms">ម៉ាឡេស៊ី</option></select><select id="voice"><option value="male">សំឡេងប្រុសខ្មែរ</option><option value="female">សំឡេងស្រីខ្មែរ</option></select><label class="small"><input type="checkbox" id="autoBlur" checked> ព្រិលអក្សរបរទេសដោយស្វ័យប្រវត្តិ (ត្រូវការ OCR backend)</label></div>
 </aside>
@@ -45,6 +52,20 @@ function loadFile(i){if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=UR
 function buildChunks(){chunks=[];files.forEach((f,fi)=>{const count=Math.ceil((f.duration||0)/45);for(let n=0;n<count;n++)chunks.push({fileIndex:fi,index:n,start:n*45,end:Math.min((n+1)*45,f.duration),label:'វីដេអូ '+(fi+1)+' · '+(n+1)});});document.getElementById('chunkCount').textContent=chunks.length;segments.innerHTML=chunks.length?chunks.map((c,i)=>'<button class="segment" data-i="'+i+'">'+(i+1)+'<br>'+fmt(c.start)+'–'+fmt(c.end)+'</button>').join(''):'<span class="small">មិនអាចអានប្រវែងវីដេអូបាន</span>';segments.querySelectorAll('button').forEach(b=>b.onclick=()=>selectChunk(+b.dataset.i));}
 function selectChunk(i){const c=chunks[i];if(!c)return;if(files[c.fileIndex]&&(!video.src||video.dataset.file!==String(c.fileIndex))){loadFile(c.fileIndex);video.dataset.file=String(c.fileIndex);}video.currentTime=c.start;document.querySelectorAll('.segment').forEach(x=>x.classList.toggle('active',+x.dataset.i===i));}
 video.addEventListener('timeupdate',()=>{document.getElementById('timeLabel').textContent=fmt(video.currentTime)+' / '+fmt(video.duration);});
+let coverUrl=null;
+document.getElementById('coverInput').addEventListener('change',e=>{
+ const f=e.target.files&&e.target.files[0],img=document.getElementById('coverPreview');
+ if(!f)return;
+ if(coverUrl)URL.revokeObjectURL(coverUrl);
+ coverUrl=URL.createObjectURL(f);img.src=coverUrl;img.hidden=false;
+ document.getElementById('coverInfo').textContent=f.name+' · '+(f.size/1024/1024).toFixed(2)+' MB';
+});
+document.getElementById('clearCover').addEventListener('click',()=>{
+ document.getElementById('coverInput').value='';
+ const img=document.getElementById('coverPreview');img.removeAttribute('src');img.hidden=true;
+ document.getElementById('coverInfo').textContent='មិនទាន់មានរូប Cover ទេ';
+ if(coverUrl)URL.revokeObjectURL(coverUrl);coverUrl=null;
+});
 document.getElementById('titleInput').addEventListener('input',e=>document.getElementById('titleOverlay').textContent=e.target.value);
 document.getElementById('subtitleInput').addEventListener('input',e=>document.getElementById('subtitleOverlay').textContent=e.target.value);
 document.getElementById('logoInput').addEventListener('change',e=>{const f=e.target.files[0],img=document.getElementById('logoOverlay');if(!f){img.hidden=true;return;}if(img.dataset.url)URL.revokeObjectURL(img.dataset.url);img.dataset.url=URL.createObjectURL(f);img.src=img.dataset.url;img.hidden=false;});
