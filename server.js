@@ -20,10 +20,28 @@ const jobs=new Map();
 function keysFrom(req){let v=req.body?.apiKeys||req.headers['x-api-keys']||[];if(typeof v==='string'){try{v=JSON.parse(v)}catch{v=v.split(',')}}if(!Array.isArray(v))v=[v];if(process.env.GEMINI_API_KEY)v.push(process.env.GEMINI_API_KEY);return [...new Set(v.map(x=>String(x||'').trim()).filter(Boolean))]}
 async function run(bin,args,timeout=120000){return execFileAsync(bin,args,{timeout,maxBuffer:20*1024*1024})}
 async function duration(file){const r=await run(ffprobe.path,['-v','error','-show_entries','format=duration','-of','default=nw=1:nk=1',file],30000);return Number(r.stdout.trim())}
-async function geminiAudio(mp3,key,lang){const b64=fs.readFileSync(mp3).toString('base64');const prompt='Listen to this audio. Transcribe the spoken dialogue and translate it naturally into Khmer. Return ONLY valid JSON array. Each item: {"start":number,"end":number,"source":"original words","km":"complete Khmer translation"}. Times are seconds relative to this audio clip. Preserve all Khmer Unicode vowel marks and subscripts. Source language: '+lang+'. If no speech, return [].';
-const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'audio/mpeg',data:b64}}]}],generationConfig:{temperature:0.1,responseMimeType:'application/json'}})});
-const data=await r.json();if(!r.ok)throw new Error(data?.error?.message||'Gemini HTTP '+r.status);
-const raw=data?.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'[]';const arr=JSON.parse(raw.replace(/```json|\`\`\`/g,'').trim());return Array.isArray(arr)?arr:[]}
+async function geminiAudio(mp3,keys,lang){
+ const b64=fs.readFileSync(mp3).toString('base64');
+ const prompt='Listen to this audio. Transcribe the spoken dialogue and translate it naturally into Khmer. Return ONLY valid JSON array. Each item: {"start":number,"end":number,"source":"original words","km":"complete Khmer translation"}. Times are seconds relative to this audio clip. Preserve all Khmer Unicode vowel marks and subscripts. Source language: '+lang+'. If no speech, return [].';
+ const models=(process.env.GEMINI_MODELS||'gemini-2.5-flash,gemini-2.5-flash-lite').split(',').map(x=>x.trim()).filter(Boolean);
+ let lastError;
+ for(const model of models) for(const key of keys){
+  for(let attempt=0;attempt<3;attempt++){
+   try{
+    const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'audio/mpeg',data:b64}}]}],generationConfig:{temperature:0.1,responseMimeType:'application/json'}})});
+    const data=await response.json();
+    if(!response.ok){const e=new Error(data?.error?.message||'Gemini HTTP '+response.status);e.status=response.status;throw e;}
+    const raw=data?.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'[]';
+    const arr=JSON.parse(raw.replace(/```json|```/g,'').trim());return Array.isArray(arr)?arr:[];
+   }catch(e){
+    lastError=e;const transient=[408,429,500,502,503,504].includes(e.status)||/high demand|overload|temporarily unavailable|timeout|fetch failed/i.test(e.message);
+    if(transient&&attempt<2){await new Promise(resolve=>setTimeout(resolve(1000*Math.pow(2,attempt))));continue;}
+    break;
+   }
+  }
+ }
+ throw lastError||new Error('Gemini model មិនអាចដំណើរការបាន');
+}
 function srtTime(n){const ms=Math.max(0,Math.round(n*1000)),h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000),x=ms%1000;return [h,m,s].map(v=>String(v).padStart(2,'0')).join(':')+','+String(x).padStart(3,'0')}
 function saveSrt(cues,file){fs.writeFileSync(file,'\uFEFF'+cues.map((c,i)=>(i+1)+'\n'+srtTime(c.start)+' --> '+srtTime(c.end)+'\n'+c.text+'\n').join('\n'),'utf8')}
 app.get('/api/health',(_q,res)=>res.json({ok:true,service:'Sovan Translate Khmer',chunkSeconds:CHUNK,features:{multiUpload:true,chunking:true,geminiAudioToKhmer:true,srtExport:true,ocrBlur:false,ttsDubbing:false,lipSync:false,offlineAi:false}}));
@@ -43,7 +61,7 @@ app.post('/api/video/process',upload.array('videos',Number(process.env.MAX_FILES
     jobs.set(id,{...jobs.get(id),progress:Math.round(done/total*100),step:'កំពុងបំបែកសំឡេង '+n+'/'+total});
     await run(ffmpeg,['-y','-ss',String(start),'-i',f.path,'-t',String(len),'-vn','-ac','1','-ar','16000','-b:a','48k',mp3],120000);
     let cues=[],lastErr;
-    for(const key of apiKeys){try{cues=await geminiAudio(mp3,key,lang);lastErr=null;break}catch(e){lastErr=e;if(!/429|quota|API key|403/i.test(e.message))break}}
+    try{cues=await geminiAudio(mp3,apiKeys,lang);lastErr=null}catch(e){lastErr=e}
     if(lastErr)throw lastErr;
     for(const c of cues){const st=Math.max(0,Number(c.start)||0),en=Math.max(st+0.2,Number(c.end)||st+2);if(c.km)all.push({start:start+st,end:start+en,text:String(c.km).trim()})}
     fs.rmSync(mp3,{force:true});done++;jobs.set(id,{...jobs.get(id),progress:Math.round(done/total*100),step:'បានបកប្រែ '+done+'/'+total+' កង់'});
