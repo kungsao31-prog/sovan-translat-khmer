@@ -14,10 +14,10 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
 import androidx.core.content.ContextCompat
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : ComponentActivity() {
     private lateinit var webView: WebView
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var pendingWebPermission: PermissionRequest? = null
@@ -86,8 +86,9 @@ class MainActivity : AppCompatActivity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 42) {
             val allowed = grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }
-            if (allowed) pendingWebPermission?.grant(pendingWebPermission?.resources) else {
-                pendingWebPermission?.deny()
+            val pending = pendingWebPermission
+            if (allowed && pending != null) pending.grant(pending.resources) else {
+                pending?.deny()
                 Toast.makeText(this, "សូមអនុញ្ញាត Microphone ដើម្បីប្រើការសន្ទនា", Toast.LENGTH_LONG).show()
             }
             pendingWebPermission = null
