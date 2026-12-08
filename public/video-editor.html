@@ -22,6 +22,31 @@
  .preview video{max-height:none}
 }
 
+
+/* Final compact 9:16 video holder */
+#preview{
+  width:100% !important;
+  max-width:260px !important;
+  aspect-ratio:9 / 16 !important;
+  height:auto !important;
+  min-height:0 !important;
+  margin:0 auto !important;
+  position:relative !important;
+  overflow:hidden !important;
+}
+#preview video{
+  position:absolute !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100% !important;
+  max-height:none !important;
+  object-fit:contain !important;
+  background:#000 !important;
+}
+@media(max-width:760px){
+  #preview{max-width:220px !important}
+}
+
 </style>
 </head>
 <body><main class="app">
