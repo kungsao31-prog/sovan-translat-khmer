@@ -113,6 +113,35 @@ body{padding:6px!important}
 .card,.timeline{width:100%!important;min-width:0!important}
 .edit-options{grid-template-columns:minmax(0,1fr)!important}
 
+
+/* Prevent uploaded video/player from overflowing the phone screen */
+#preview.preview,.preview-wrap #preview{
+  display:block!important;box-sizing:border-box!important;
+  width:min(54vw,190px)!important;max-width:190px!important;
+  min-width:0!important;min-height:0!important;
+  height:auto!important;aspect-ratio:9/16!important;
+  margin:8px auto!important;position:relative!important;
+  overflow:hidden!important;border-radius:14px!important;
+}
+#preview video{
+  position:absolute!important;inset:0!important;
+  display:block!important;width:100%!important;height:100%!important;
+  min-width:0!important;min-height:0!important;max-height:none!important;
+  object-fit:contain!important;background:#000!important;
+}
+#preview .placeholder{
+  position:absolute!important;inset:0!important;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:8px;box-sizing:border-box;overflow:hidden;
+}
+#preview .overlay-title,#preview .overlay-kh,#preview .preview-blur,
+#preview .overlay-logo{max-width:100%;box-sizing:border-box}
+.preview-wrap{display:flex!important;flex-direction:column!important;align-items:center!important;gap:8px!important;min-width:0!important;width:100%!important}
+.preview-wrap>div{width:100%!important;min-width:0!important}
+.preview-controls{width:100%!important;box-sizing:border-box!important;min-width:0!important;flex-wrap:wrap!important}
+.preview-controls input[type=range]{flex:1 1 65px!important;min-width:45px!important}
+.side{width:100%!important;min-width:0!important}
+
 </style>
 </head>
 <body><main class="app">
