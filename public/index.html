@@ -921,6 +921,17 @@
       modal.classList.remove("svt-active");
     };
 
+    // ចាប់ click ជាមុន ដើម្បីកុំឱ្យ event ចាស់បើក modal/progress ក្លែងក្លាយ
+    document.addEventListener("click", function (e) {
+      const el = e.target && e.target.closest ? e.target.closest("button, .btn, [role='button']") : null;
+      if (!el || el.id === "svtStartBtn") return;
+      if (el.textContent && el.textContent.includes("បកប្រែវីដេអូ")) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        window.location.replace("/video-editor.html?v=465cc06a");
+      }
+    }, true);
+
     // ព្យាយាមភ្ជាប់ទៅប៊ូតុងចាស់ដែលមានពាក្យ «បកប្រែវីដេអូ» ដោយស្វ័យប្រវត្តិ
     document.querySelectorAll("button, .btn, [role='button']").forEach((el) => {
       if (el.id !== "svtStartBtn" && el.textContent && el.textContent.includes("បកប្រែវីដេអូ")) {
