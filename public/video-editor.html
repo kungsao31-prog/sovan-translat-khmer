@@ -1,318 +1,620 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="km">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Sovan Translate Khmer — Video Studio</title>
-<link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#07111e;--panel:#101e2d;--line:#274154;--cyan:#42e6df;--green:#17d7a0;--blue:#3159a7;--muted:#91a9ba}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#173348,#07111e 58%);color:#f2fbff;font-family:'Kantumruy Pro',sans-serif;padding:12px}
-.app{max-width:1050px;margin:auto}.head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#102131;border:1px solid var(--line);border-radius:18px;margin-bottom:12px}.brand{font-weight:700;color:var(--cyan)}.sub{font-size:11px;color:var(--muted)}.back{color:#d8faff;text-decoration:none;background:#203b50;border-radius:12px;padding:8px 12px}
-.layout{display:grid;grid-template-columns:74px minmax(0,1fr);gap:12px}.tools{background:#102131;border:1px solid var(--line);border-radius:25px;padding:9px;display:flex;flex-direction:column;gap:10px}.tool{border:1px solid #477080;background:#152b3b;color:#eaffff;border-radius:16px;min-height:58px;font-weight:700;font-size:12px;cursor:pointer}.tool:focus,.tool.active{background:#0b907e;border-color:var(--cyan);box-shadow:0 0 14px #1ad9bb66}.workspace{min-width:0;background:#102131;border:1px solid var(--line);border-radius:24px;padding:12px}
-.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.toolbar button,.action{background:#253e79;border:1px solid #4264a8;color:white;border-radius:12px;padding:9px 13px;font-weight:700;cursor:pointer}.toolbar button.active{background:#0b9e80;border-color:#39efc4}.preview-wrap{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:12px}.preview{background:#050b12;border:2px solid var(--cyan);border-radius:20px;min-height:420px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.preview video{width:100%;height:100%;max-height:650px;object-fit:contain}.preview-blur{position:absolute;left:30%;top:48%;width:40%;height:9%;backdrop-filter:blur(12px);background:#ffffff20;border:1px dashed #42e6df;resize:both;overflow:hidden;display:none;pointer-events:auto}.preview-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#142d48;border:1px solid #294b72;border-radius:16px;padding:10px;margin-top:9px}.preview-controls button{background:#263e79;color:#fff;border:1px solid #4c6bb2;border-radius:11px;padding:9px 13px;font-weight:700}.preview-controls input[type=range]{flex:1;min-width:95px;accent-color:#27dcca}.preview-controls select{background:#07111e;color:white;border:1px solid #355166;border-radius:9px;padding:7px}.edit-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.edit-options label{font-size:11px;color:var(--muted)}.edit-options input,.edit-options select{width:100%;margin-top:4px;background:#07111e;color:white;border:1px solid #355166;border-radius:9px;padding:7px}.anim-scroll{animation:sovanScroll 5s linear infinite}@keyframes sovanScroll{0%{transform:translateY(15px)}100%{transform:translateY(-25px)}}.anim-bounce{animation:sovanBounce 1.5s ease-in-out infinite}@keyframes sovanBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}.placeholder{text-align:center;color:var(--muted);padding:25px}.overlay-title{position:absolute;top:14px;left:8%;right:8%;text-align:center;color:white;text-shadow:0 2px 5px #000;font-size:20px;font-weight:700;pointer-events:none}.overlay-kh{position:absolute;bottom:17%;left:6%;right:6%;text-align:center;color:#fff;font-size:19px;font-weight:700;text-shadow:0 2px 5px #000;background:#0006;padding:4px;pointer-events:none}.overlay-logo{position:absolute;top:18%;left:5%;width:58px;max-height:58px;object-fit:contain}.side{display:flex;flex-direction:column;gap:10px}.card{background:#0b1927;border:1px solid var(--line);border-radius:16px;padding:11px}.label{font-size:12px;color:var(--cyan);font-weight:700;margin-bottom:7px}.card input,.card select,.card textarea{width:100%;background:#07111e;border:1px solid #355166;color:white;border-radius:10px;padding:9px;font:inherit;font-size:13px;margin:3px 0 8px}.card textarea{min-height:72px;resize:vertical}.filepick{display:block;text-align:center;border:2px dashed #2e8e9b;border-radius:14px;padding:18px;color:#d8ffff;cursor:pointer}.small{font-size:11px;color:var(--muted);line-height:1.55}.timeline{margin-top:12px}.segments{display:flex;gap:7px;overflow-x:auto;padding:5px 0}.segment{min-width:82px;border:1px solid #36566b;background:#142a3b;color:#dffcff;border-radius:12px;padding:9px;text-align:center;font-size:12px;cursor:pointer}.segment.active{background:#087e77;border-color:var(--cyan)}.queue{display:flex;flex-direction:column;gap:7px;max-height:160px;overflow:auto}.queue-item{display:flex;justify-content:space-between;gap:8px;background:#12283a;border-radius:10px;padding:8px;font-size:12px}.progress{height:8px;background:#233c4e;border-radius:99px;overflow:hidden;margin-top:8px}.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--green))}.notice{border:1px solid #856d34;background:#3c3218;color:#ffe9ad;padding:10px;border-radius:12px;font-size:12px;line-height:1.6;margin-top:10px}.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.controls button{flex:1;min-width:120px}.primary{background:linear-gradient(100deg,#00a99b,#16bd8b);border:0;color:#001b20;border-radius:13px;padding:12px;font-weight:700}.secondary{background:#263e75;border:1px solid #4d69ac;color:white;border-radius:13px;padding:12px;font-weight:700}
-@media(max-width:760px){.preview-wrap{grid-template-columns:1fr}.preview{min-height:440px}.layout{grid-template-columns:58px minmax(0,1fr)}.tool{font-size:10px;min-height:52px}.workspace{padding:8px}.head{padding:9px}.preview video{max-height:560px}}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sovan Translate Khmer — Video Editor</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #111827;
+      --panel-2: #1a2436;
+      --border: #28354d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #0ea5e9;
+      --accent-2: #10b981;
+      --gold: #ffe600;
+    }
 
-/* Portrait 9:16 editor preview: keep the player compact instead of stretching across the workspace. */
-.preview-wrap{grid-template-columns:minmax(0,1fr) 260px;align-items:start}
-.preview{width:min(100%,360px);aspect-ratio:9/16;min-height:0;height:auto;margin:0 auto;flex:none}
-.preview video{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:contain;background:#000}
-@media(max-width:760px){
- .preview-wrap{grid-template-columns:minmax(0,1fr)}
- .preview{width:min(100%,320px);aspect-ratio:9/16;min-height:0;height:auto;margin:0 auto}
- .preview video{max-height:none}
-}
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
 
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Noto Sans Khmer", sans-serif;
+    }
 
-/* Final compact 9:16 video holder */
-#preview{
-  width:100% !important;
-  max-width:260px !important;
-  aspect-ratio:9 / 16 !important;
-  height:auto !important;
-  min-height:0 !important;
-  margin:0 auto !important;
-  position:relative !important;
-  overflow:hidden !important;
-}
-#preview video{
-  position:absolute !important;
-  inset:0 !important;
-  width:100% !important;
-  height:100% !important;
-  max-height:none !important;
-  object-fit:contain !important;
-  background:#000 !important;
-}
-@media(max-width:760px){
-  #preview{max-width:220px !important}
-}
+    .app-shell {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      padding: 10px 12px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-x: hidden;
+    }
 
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
 
-/* Compact 9:16 preview - override all earlier preview sizing */
-.preview-wrap{grid-template-columns:minmax(0,1fr) !important}
-.preview-wrap>div:first-child{min-width:0 !important}
-.preview-wrap .preview,#preview{display:flex!important;position:relative!important;box-sizing:border-box!important;width:min(100%,220px)!important;max-width:220px!important;min-width:0!important;min-height:0!important;height:auto!important;aspect-ratio:9/16!important;margin:0 auto!important;flex:none!important;overflow:hidden!important}
-.preview-wrap .preview video,#preview video{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-height:none!important;object-fit:contain!important;background:#000!important}
-@media(min-width:761px){.preview-wrap .preview,#preview{width:min(100%,260px)!important;max-width:260px!important}}
+    .brand {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
-/* Mobile-first phone layout: no desktop sidebar or wide workspace */
-@media(max-width:760px){
- html,body{width:100%;max-width:100%;overflow-x:hidden}
- body{padding:7px}
- .app{width:100%;max-width:none;margin:0}
- .head{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px;border-radius:14px}
- .head nav{justify-content:space-between!important}
- .layout{display:flex;flex-direction:column;gap:8px;width:100%}
- .tools{display:flex;flex-direction:row;align-items:center;justify-content:space-around;gap:5px;width:100%;padding:7px;border-radius:14px}
- .tools .tool{flex:1;min-width:0;min-height:42px;padding:5px 2px}
- .tools .small{display:none}
- .workspace{width:100%;min-width:0;padding:8px;border-radius:16px}
- .toolbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
- .toolbar button{min-width:0;padding:8px 2px;font-size:11px}
- .preview-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
- .preview-wrap>div{width:100%;min-width:0}
- .preview-wrap .preview,#preview{
-   display:flex!important;position:relative!important;box-sizing:border-box!important;
-   width:min(68vw,240px)!important;max-width:240px!important;min-width:0!important;
-   height:auto!important;min-height:0!important;aspect-ratio:9/16!important;
-   margin:0 auto!important;overflow:hidden!important;flex:none!important
- }
- .preview-wrap .preview video,#preview video{
-   position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
-   max-height:none!important;object-fit:contain!important;background:#000!important
- }
- .preview-controls{width:100%;gap:5px;padding:7px}
- .preview-controls button{padding:7px 8px}
- .preview-controls input[type=range]{min-width:40px}
- .timeline,.card{width:100%;min-width:0}
- .edit-options{grid-template-columns:minmax(0,1fr)}
-}
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
 
+    .btn-green {
+      background: var(--accent-2);
+      color: #04130d;
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 14px;
+    }
 
-/* FORCE PHONE-ONLY EDITOR LAYOUT ON EVERY SCREEN SIZE */
-html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!important}
-body{padding:6px!important}
-.app{width:100%!important;max-width:440px!important;margin:0 auto!important}
-.head{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;padding:9px!important}
-.head nav{justify-content:space-between!important}
-.layout{display:flex!important;flex-direction:column!important;gap:8px!important;width:100%!important}
-.tools{display:flex!important;flex-direction:row!important;justify-content:space-around!important;gap:4px!important;width:100%!important;padding:6px!important}
-.tools .tool{flex:1!important;min-width:0!important;min-height:42px!important;padding:4px 1px!important;font-size:10px!important}
-.tools .small{display:none!important}
-.workspace{width:100%!important;min-width:0!important;padding:7px!important}
-.toolbar{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important}
-.toolbar button{min-width:0!important;padding:7px 1px!important;font-size:10px!important}
-.preview-wrap{display:flex!important;flex-direction:column!important;align-items:center!important;gap:8px!important;width:100%!important}
-.preview-wrap>div,.preview-wrap>aside{width:100%!important;min-width:0!important}
-.preview-wrap .preview,#preview{display:flex!important;position:relative!important;box-sizing:border-box!important;width:min(68vw,240px)!important;max-width:240px!important;min-width:0!important;height:auto!important;min-height:0!important;aspect-ratio:9/16!important;margin:0 auto!important;overflow:hidden!important;flex:none!important}
-.preview-wrap .preview video,#preview video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;object-fit:contain!important;background:#000!important}
-.preview-controls{width:100%!important;gap:5px!important;padding:6px!important}
-.preview-controls button{padding:7px 8px!important}
-.preview-controls input[type=range]{min-width:35px!important}
-.side{display:flex!important;flex-direction:column!important;width:100%!important;min-width:0!important}
-.card,.timeline{width:100%!important;min-width:0!important}
-.edit-options{grid-template-columns:minmax(0,1fr)!important}
+    .btn-dark {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
 
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
 
-/* Prevent uploaded video/player from overflowing the phone screen */
-#preview.preview,.preview-wrap #preview{
-  display:block!important;box-sizing:border-box!important;
-  width:min(54vw,190px)!important;max-width:190px!important;
-  min-width:0!important;min-height:0!important;
-  height:auto!important;aspect-ratio:9/16!important;
-  margin:8px auto!important;position:relative!important;
-  overflow:hidden!important;border-radius:14px!important;
-}
-#preview video{
-  position:absolute!important;inset:0!important;
-  display:block!important;width:100%!important;height:100%!important;
-  min-width:0!important;min-height:0!important;max-height:none!important;
-  object-fit:contain!important;background:#000!important;
-}
-#preview .placeholder{
-  position:absolute!important;inset:0!important;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  text-align:center;padding:8px;box-sizing:border-box;overflow:hidden;
-}
-#preview .overlay-title,#preview .overlay-kh,#preview .preview-blur,
-#preview .overlay-logo{max-width:100%;box-sizing:border-box}
-.preview-wrap{display:flex!important;flex-direction:column!important;align-items:center!important;gap:8px!important;min-width:0!important;width:100%!important}
-.preview-wrap>div{width:100%!important;min-width:0!important}
-.preview-controls{width:100%!important;box-sizing:border-box!important;min-width:0!important;flex-wrap:wrap!important}
-.preview-controls input[type=range]{flex:1 1 65px!important;min-width:45px!important}
-.side{width:100%!important;min-width:0!important}
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+    }
 
+    /* ផ្ទាំងវីដេអូ៖ ចាក់សោទំហំ មិនឱ្យរីកធំលើទូរស័ព្ទ */
+    .video-stage-wrap {
+      width: 100%;
+      max-width: 390px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
 
-/* HARD SIZE LOCK: video element and preview must never grow beyond phone portrait box */
-html,body{overflow-x:hidden!important;max-width:100vw!important}
-.preview-wrap{display:flex!important;flex-direction:column!important;align-items:center!important;width:100%!important;min-width:0!important}
-.preview-wrap>div:first-child{display:flex!important;flex-direction:column!important;align-items:center!important;width:100%!important;min-width:0!important}
-#preview.preview{
- display:block!important;position:relative!important;box-sizing:border-box!important;
- width:180px!important;min-width:180px!important;max-width:180px!important;
- height:320px!important;min-height:320px!important;max-height:320px!important;
- aspect-ratio:9/16!important;flex:0 0 320px!important;
- margin:6px auto!important;overflow:hidden!important;
-}
-#preview>video#video{
- display:block!important;position:absolute!important;inset:0!important;
- width:100%!important;min-width:0!important;max-width:100%!important;
- height:100%!important;min-height:0!important;max-height:100%!important;
- object-fit:contain!important;background:#000!important;
-}
-#preview>video#video[hidden]{display:none!important}
-.preview-controls{width:100%!important;box-sizing:border-box!important;min-width:0!important}
-@media(max-width:390px){
- #preview.preview{width:162px!important;min-width:162px!important;max-width:162px!important;height:288px!important;min-height:288px!important;max-height:288px!important;flex-basis:288px!important}
-}
+    .auto-video-title {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--border);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
+    .video-preview-box {
+      position: relative;
+      width: 100%;
+      max-height: 240px;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #05080f;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
 
-/* Android phone WebView: fixed compact portrait preview, never use desktop layout */
-html,body{width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important}
-body{padding:5px!important}
-.app{width:100%!important;max-width:430px!important;min-width:0!important;margin:0 auto!important}
-.layout{display:flex!important;flex-direction:column!important;width:100%!important;min-width:0!important;gap:7px!important}
-.tools{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;width:100%!important;min-width:0!important;gap:4px!important;padding:5px!important}
-.tool{min-width:0!important;min-height:42px!important;font-size:10px!important;padding:3px!important}
-.workspace{width:100%!important;min-width:0!important;padding:6px!important}
-.preview-wrap{display:flex!important;flex-direction:column!important;align-items:center!important;width:100%!important;min-width:0!important;gap:7px!important}
-.preview-wrap>div{width:100%!important;min-width:0!important}
-#preview.preview{display:block!important;position:relative!important;box-sizing:border-box!important;width:180px!important;min-width:180px!important;max-width:180px!important;height:320px!important;min-height:320px!important;max-height:320px!important;aspect-ratio:9/16!important;flex:0 0 320px!important;margin:6px auto!important;overflow:hidden!important}
-#preview>video#video{display:block!important;position:absolute!important;inset:0!important;width:100%!important;min-width:0!important;max-width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;object-fit:contain!important;background:#000!important}
-#preview>video#video[hidden]{display:none!important}
-.preview-controls{display:flex!important;flex-wrap:wrap!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;gap:4px!important;padding:6px!important}
-.preview-controls button{padding:7px!important;font-size:11px!important}
-.preview-controls input[type=range]{flex:1 1 55px!important;min-width:40px!important}
-.side{display:flex!important;flex-direction:column!important;width:100%!important;min-width:0!important}
-@media(max-width:380px){#preview.preview{width:162px!important;min-width:162px!important;max-width:162px!important;height:288px!important;min-height:288px!important;max-height:288px!important;flex-basis:288px!important}}
+    .video-preview-box video {
+      width: 100%;
+      height: 100%;
+      max-height: 240px;
+      object-fit: contain;
+      display: block;
+    }
 
-</style>
+    /* ព្រិលបិទអក្សរចិន ឬអង់គ្លេស */
+    .sub-blur-overlay {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      bottom: 9%;
+      height: 19%;
+      backdrop-filter: blur(11px);
+      -webkit-backdrop-filter: blur(11px);
+      background: rgba(0, 0, 0, 0.38);
+      border-radius: 6px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* អក្សរខ្មែរពីលើជំនួសវិញ */
+    .km-sub-overlay {
+      position: absolute;
+      left: 5%;
+      right: 5%;
+      bottom: 10%;
+      z-index: 3;
+      text-align: center;
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.35;
+      text-shadow: 0 1px 3px #000, 0 0 6px #000;
+      pointer-events: none;
+      word-break: break-word;
+    }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    select {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .status-box {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--panel-2);
+      border-radius: 10px;
+      padding: 8px 10px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .queue-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .queue-name {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #1e293b;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .badge.run {
+      background: #0369a1;
+      color: #e0f2fe;
+    }
+
+    .badge.done {
+      background: #047857;
+      color: #d1fae5;
+    }
+  </style>
 </head>
-<body><main class="app">
-<header class="head"><div><div class="brand">🇰🇭 Sovan Translate Khmer</div><div class="sub">VIDEO STUDIO · Khmer subtitle & dubbing workspace</div></div><nav style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><a class="back" href="/freetalk.html">🎧 Free Talk</a><a class="back" href="/freetalk.html">🏠 ទំព័រដើម</a></nav></header>
-<div class="layout">
-<nav class="tools"><button class="tool active" data-tool="blur">◉<br>Blur</button><button class="tool" data-tool="text">✎<br>Text</button><button class="tool" data-tool="subtitle">▤<br>Sub</button><button class="tool" data-tool="media">▣<br>Media</button><button class="tool" data-tool="save">⬇<br>Save</button><div class="small">កង់វីដេអូ</div><div id="chunkCount" class="tool" style="display:grid;place-items:center">0</div></nav>
-<section class="workspace">
-<div class="toolbar"><button class="active" data-tool="blur">◉ Blur</button><button data-tool="text">✎ Text</button><button data-tool="subtitle">▤ Sub</button><button data-tool="media">▣ Media</button><button data-tool="save">⬇ Save</button></div>
-<div class="preview-wrap">
-<div><div class="preview" id="preview"><div class="placeholder" id="emptyPreview">🎬<br><b>បញ្ចូលវីដេអូ ដើម្បីមើលជាមុន</b><br><small>ជ្រើសរើសវីដេអូច្រើនបាន</small></div><video id="video" controls controlslist="nofullscreen" disablepictureinpicture playsinline webkit-playsinline hidden></video><div class="overlay-title" id="titleOverlay"></div><div class="preview-blur" id="blurRegion"></div><img id="logoOverlay" class="overlay-logo" hidden><div class="overlay-kh" id="subtitleOverlay"></div></div>
-<div class="preview-controls"><button type="button" id="prev5">↶ 5s</button><button type="button" id="playPause">▶ Play</button><button type="button" id="next5">5s ↷</button><span class="small" id="playTime">00:00</span><input id="seekBar" type="range" min="0" max="100" value="0"><select id="playSpeed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
-<div class="timeline card"><div class="label">កង់វីដេអូ · CHUNKS</div><div class="segments" id="segments"><span class="small">មិនទាន់មានវីដេអូ</span></div><div class="small" id="timeLabel">00:00 / 00:00</div></div></div>
-<aside class="side">
-<div class="card"><div class="label">📁 បញ្ចូលវីដេអូ</div><label class="filepick" for="videos">＋ ជ្រើសវីដេអូច្រើន</label><input id="videos" type="file" accept="video/*" multiple hidden><div class="small" id="fileInfo">ជ្រើសរើសឯកសារ MP4 / MOV / WebM</div><div class="small">កាត់ជាកង់ៗ 45 វិនាទី។ បន្ទាប់ពីបកប្រែចប់ អាចទាញយកកង់ MP4 នីមួយៗ និង SRT ចូលទូរសព្ទបាន។</div></div>
-<div class="card"><div class="label">🖼️ ដាក់រូប Cover / Poster រឿង</div>
-<label class="filepick" for="coverInput">＋ ជ្រើសរើសរូប Cover</label>
-<input id="coverInput" type="file" accept="image/*" hidden>
-<div style="display:flex;gap:10px;align-items:center;margin-top:9px">
-<img id="coverPreview" alt="Cover preview" hidden style="width:86px;height:120px;object-fit:cover;border:1px solid #42e6df;border-radius:10px">
-<div style="flex:1"><div id="coverInfo" class="small">មិនទាន់មានរូប Cover ទេ</div><button type="button" id="clearCover" class="secondary" style="margin-top:8px;padding:7px 10px">លុប Cover</button></div>
-</div><div class="small">រូប Cover សម្រាប់ Poster/thumbnail មិនមែនជារូបបញ្ចូលក្នុងវីដេអូដោយស្វ័យប្រវត្តិទេ។</div></div>
-<div class="card"><div class="label">✍️ ចំណងជើងរឿង</div><input id="titleInput" placeholder="សរសេរចំណងជើងរឿង..." maxlength="100"><div class="label">📝 អក្សរខ្មែរលើវីដេអូ</div><textarea id="subtitleInput" placeholder="បញ្ចូលអត្ថបទខ្មែរ..."></textarea><div class="label">រូប Logo / watermark<div class="label">🎨 កែរចនាប័ទ្មអក្សរ</div><div class="edit-options"><label>ពណ៌អក្សរ<input type="color" id="textColor" value="#ffffff"></label><label>ទំហំអក្សរ<select id="textSize"><option value="14">តូច</option><option value="19" selected>មធ្យម</option><option value="25">ធំ</option><option value="32">ធំខ្លាំង</option></select></label><label>ចលនាអក្សរ<select id="textAnimation"><option value="none">គ្មាន</option><option value="scroll">រត់ឡើង</option><option value="bounce">លោត</option></select></label><label>កម្រិត Blur<input type="range" id="blurStrength" min="2" max="24" value="12"></label></div><div class="label" style="margin-top:10px">◉ តំបន់ព្រិលក្នុង Preview</div><label class="small"><input type="checkbox" id="showBlur"> បង្ហាញតំបន់ Blur (អាចអូស/ប្ដូរទំហំក្នុង Preview)</label><div class="small">ការកែពណ៌/ទំហំ/ចលនា និង Blur នៅទីនេះសម្រាប់ Preview; ការដុតបញ្ចូលទៅ MP4 ចុងក្រោយត្រូវការម៉ាស៊ីន Render Backend បន្ថែម។</div></div><input id="logoInput" type="file" accept="image/*"><label class="small">អាចបង្រួម/ពង្រីកតាមទំហំ preview នៅជំហានកែសម្រួល</label></div>
-<div class="card"><div class="label">🔑 Gemini API Keys (អាចដាក់ច្រើន)</div><textarea id="apiKeysInput" placeholder="បញ្ចូល API Key មួយក្នុងមួយបន្ទាត់"></textarea><div class="small">ប្រព័ន្ធនឹងសាកល្បង Key បន្ទាប់នៅពេល Key មុនបរាជ័យ។ Key ត្រូវបានផ្ញើទៅ Backend សម្រាប់ការបកប្រែ ហើយមិនត្រូវដាក់ Key សម្ងាត់នៅលើឧបករណ៍សាធារណៈ។</div><div class="label">⚙️ កំណត់ការបកប្រែ</div><select id="sourceLang"><option value="auto">ស្គាល់ភាសាដោយស្វ័យប្រវត្តិ</option><option value="zh">ចិន</option><option value="en">អង់គ្លេស</option><option value="th">ថៃ</option><option value="vi">វៀតណាម</option><option value="ko">កូរ៉េ</option><option value="ja">ជប៉ុន</option><option value="fr">បារាំង</option><option value="id">ឥណ្ឌូនេស៊ី</option><option value="ms">ម៉ាឡេស៊ី</option></select><select id="voice"><option value="male">សំឡេងប្រុសខ្មែរ</option><option value="female">សំឡេងស្រីខ្មែរ</option></select><label class="small"><input type="checkbox" id="autoBlur" checked> ព្រិលអក្សរបរទេសដោយស្វ័យប្រវត្តិ (ត្រូវការ OCR backend)</label></div>
-</aside>
-</div>
-<div class="card timeline"><div class="label">📚 បញ្ជីការងារវីដេអូ</div><div class="queue" id="queue"><div class="small">មិនទាន់មានវីដេអូក្នុងបញ្ជីទេ</div></div><div class="progress"><i id="progressFill"></i></div><div class="small" id="progressText">ត្រៀមរួចរាល់ · 0%</div>
-<div class="controls"><button class="secondary" id="clearBtn">សម្អាតបញ្ជី</button><button class="primary" id="processBtn">▶ ចាប់ផ្ដើមបកប្រែអូតូ</button></div>
-</div>
-<div class="notice"><b>ស្ថានភាពមុខងារ៖</b> ជ្រើសរើសវីដេអូហើយប្រព័ន្ធចាប់ផ្តើមដំណើរការដោយស្វ័យប្រវត្តិ កាត់ MP4 ជាកង់ៗ 45 វិនាទី បកប្រែសំឡេងទៅជាអត្ថបទខ្មែរ និងផ្តល់តំណទាញយកកង់ MP4 និងឯកសារ SRT។ OCR ស្វែងរកអក្សរចិន និង Blur ដោយស្វ័យប្រវត្តិ, ដុតអក្សរខ្មែរចូលក្នុង MP4, បង្កើតសំឡេងខ្មែរជំនួស និង lip-sync មិនទាន់មានក្នុង Backend បច្ចុប្បន្នទេ។ ចំណងជើង និង Logo អាចកែសម្រួលសម្រាប់ Preview ប៉ុណ្ណោះ។ ត្រូវការអ៊ីនធឺណិតសម្រាប់ការបកប្រែ។</div>
-</section></div></main>
-<script>
-const video=document.getElementById('video'), input=document.getElementById('videos'), segments=document.getElementById('segments'), queue=document.getElementById('queue');
-let files=[], chunks=[], currentUrl=null;
-const fmt=s=>{s=Math.max(0,Math.floor(s||0));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
-function renderQueue(){queue.innerHTML=files.length?files.map((f,i)=>'<div class="queue-item"><span>'+(i+1)+'. '+escapeHtml(f.name)+'</span><span>'+ (f.duration?fmt(f.duration):'កំពុងអាន...')+'</span></div>').join(''):'<div class="small">មិនទាន់មានវីដេអូក្នុងបញ្ជីទេ</div>';document.getElementById('fileInfo').textContent=files.length+' ឯកសារ · '+(files.reduce((a,f)=>a+(f.size||0),0)/1024/1024).toFixed(1)+' MB';}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function restoreSavedKeys(){
- try{
-  const slots=JSON.parse(localStorage.getItem('sovan_key_slots')||'[]');
-  const keys=Array.isArray(slots)?slots.filter(x=>x&&x.enabled!==false&&/^(AIza|AQ\\.)[0-9A-Za-z._-]{25,80}$/.test(String(x.key||'').trim())).map(x=>String(x.key).trim()):[];
-  const legacy=(localStorage.getItem('sovan_gemini_keys')||'').split(',').map(x=>x.trim()).filter(Boolean);
-  const box=document.getElementById('apiKeysInput');if(box&&!box.value)box.value=[...new Set([...keys,...legacy])].join('\n');
- }catch(_){}
-}
-restoreSavedKeys();
-let autoStartTimer=null;
-input.addEventListener('change',async e=>{
- files=Array.from(e.target.files||[]).map(file=>({file,name:file.name,size:file.size,duration:0}));
- renderQueue();if(!files.length)return;
- loadFile(0);
- for(let i=0;i<files.length;i++){files[i].duration=await getDuration(files[i].file);}
- renderQueue();buildChunks();
- document.getElementById('progressText').textContent='បានបញ្ចូលវីដេអូរួច · បានកាត់ជាកង់ៗ '+chunks.length+' កង់ · កំពុងចាប់ផ្តើមបកប្រែ...';
- if(autoStartTimer)clearTimeout(autoStartTimer);
- autoStartTimer=setTimeout(()=>document.getElementById('processBtn').click(),700);
-});
-function getDuration(file){return new Promise(resolve=>{const u=URL.createObjectURL(file),v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>{const d=v.duration;URL.revokeObjectURL(u);resolve(Number.isFinite(d)?d:0)};v.onerror=()=>{URL.revokeObjectURL(u);resolve(0)};v.src=u;});}
-function loadFile(i){if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=URL.createObjectURL(files[i].file);video.src=currentUrl;video.hidden=false;document.getElementById('emptyPreview').hidden=true;video.load();}
-function buildChunks(){chunks=[];files.forEach((f,fi)=>{const count=Math.ceil((f.duration||0)/45);for(let n=0;n<count;n++)chunks.push({fileIndex:fi,index:n,start:n*45,end:Math.min((n+1)*45,f.duration),label:'វីដេអូ '+(fi+1)+' · '+(n+1)});});document.getElementById('chunkCount').textContent=chunks.length;segments.innerHTML=chunks.length?chunks.map((c,i)=>'<button class="segment" data-i="'+i+'">'+(i+1)+'<br>'+fmt(c.start)+'–'+fmt(c.end)+'</button>').join(''):'<span class="small">មិនអាចអានប្រវែងវីដេអូបាន</span>';segments.querySelectorAll('button').forEach(b=>b.onclick=()=>selectChunk(+b.dataset.i));}
-function selectChunk(i){const c=chunks[i];if(!c)return;if(files[c.fileIndex]&&(!video.src||video.dataset.file!==String(c.fileIndex))){loadFile(c.fileIndex);video.dataset.file=String(c.fileIndex);}video.currentTime=c.start;document.querySelectorAll('.segment').forEach(x=>x.classList.toggle('active',+x.dataset.i===i));}
-video.addEventListener('timeupdate',()=>{document.getElementById('timeLabel').textContent=fmt(video.currentTime)+' / '+fmt(video.duration);});
-const playBtn=document.getElementById('playPause'),seek=document.getElementById('seekBar');
-playBtn.onclick=()=>{if(video.paused){video.play();playBtn.textContent='Ⅱ Pause'}else{video.pause();playBtn.textContent='▶ Play'}};
-document.getElementById('prev5').onclick=()=>video.currentTime=Math.max(0,video.currentTime-5);
-document.getElementById('next5').onclick=()=>video.currentTime=Math.min(video.duration||0,video.currentTime+5);
-document.getElementById('playSpeed').onchange=e=>video.playbackRate=Number(e.target.value);
-video.addEventListener('timeupdate',()=>{seek.value=video.duration?video.currentTime/video.duration*100:0;document.getElementById('playTime').textContent=fmt(video.currentTime);});
-seek.oninput=()=>{if(video.duration)video.currentTime=video.duration*Number(seek.value)/100};
-video.addEventListener('ended',()=>playBtn.textContent='▶ Play');
-document.getElementById('textColor').oninput=e=>{document.getElementById('subtitleOverlay').style.color=e.target.value;document.getElementById('titleOverlay').style.color=e.target.value};
-document.getElementById('textSize').onchange=e=>document.getElementById('subtitleOverlay').style.fontSize=e.target.value+'px';
-document.getElementById('textAnimation').onchange=e=>{const el=document.getElementById('subtitleOverlay');el.classList.remove('anim-scroll','anim-bounce');if(e.target.value==='scroll')el.classList.add('anim-scroll');if(e.target.value==='bounce')el.classList.add('anim-bounce')};
-const blurBox=document.getElementById('blurRegion');
-document.getElementById('showBlur').onchange=e=>blurBox.style.display=e.target.checked?'block':'none';
-document.getElementById('blurStrength').oninput=e=>blurBox.style.backdropFilter='blur('+e.target.value+'px)';
-let dragBlur=false,blurOffset={x:0,y:0};
-blurBox.addEventListener('pointerdown',e=>{dragBlur=true;blurOffset={x:e.clientX-blurBox.offsetLeft,y:e.clientY-blurBox.offsetTop};blurBox.setPointerCapture(e.pointerId)});
-blurBox.addEventListener('pointermove',e=>{if(!dragBlur)return;const r=document.getElementById('preview').getBoundingClientRect();blurBox.style.left=Math.max(0,Math.min(r.width-blurBox.offsetWidth,e.clientX-r.left-blurOffset.x))+'px';blurBox.style.top=Math.max(0,Math.min(r.height-blurBox.offsetHeight,e.clientY-r.top-blurOffset.y))+'px'});
-blurBox.addEventListener('pointerup',()=>dragBlur=false);
-let coverUrl=null;
-document.getElementById('coverInput').addEventListener('change',e=>{
- const f=e.target.files&&e.target.files[0],img=document.getElementById('coverPreview');
- if(!f)return;
- if(coverUrl)URL.revokeObjectURL(coverUrl);
- coverUrl=URL.createObjectURL(f);img.src=coverUrl;img.hidden=false;
- document.getElementById('coverInfo').textContent=f.name+' · '+(f.size/1024/1024).toFixed(2)+' MB';
-});
-document.getElementById('clearCover').addEventListener('click',()=>{
- document.getElementById('coverInput').value='';
- const img=document.getElementById('coverPreview');img.removeAttribute('src');img.hidden=true;
- document.getElementById('coverInfo').textContent='មិនទាន់មានរូប Cover ទេ';
- if(coverUrl)URL.revokeObjectURL(coverUrl);coverUrl=null;
-});
-document.getElementById('titleInput').addEventListener('input',e=>document.getElementById('titleOverlay').textContent=e.target.value);
-document.getElementById('subtitleInput').addEventListener('input',e=>document.getElementById('subtitleOverlay').textContent=e.target.value);
-document.getElementById('logoInput').addEventListener('change',e=>{const f=e.target.files[0],img=document.getElementById('logoOverlay');if(!f){img.hidden=true;return;}if(img.dataset.url)URL.revokeObjectURL(img.dataset.url);img.dataset.url=URL.createObjectURL(f);img.src=img.dataset.url;img.hidden=false;});
-document.getElementById('clearBtn').onclick=()=>{files=[];chunks=[];input.value='';if(currentUrl)URL.revokeObjectURL(currentUrl);video.removeAttribute('src');video.hidden=true;document.getElementById('emptyPreview').hidden=false;segments.innerHTML='<span class="small">មិនទាន់មានវីដេអូ</span>';document.getElementById('chunkCount').textContent='0';renderQueue();};
-document.getElementById('processBtn').onclick=async()=>{
- if(!files.length){document.getElementById('progressText').textContent='សូមជ្រើសរើសវីដេអូជាមុន';return;}
- const keyText=document.getElementById('apiKeysInput').value.trim();
- if(!keyText){document.getElementById('progressText').textContent='សូមបញ្ចូល Gemini API Key មួយ ឬច្រើន';return;}
- const btn=document.getElementById('processBtn');btn.disabled=true;btn.textContent='កំពុងបញ្ជូន...';
- document.getElementById('progressFill').style.width='2%';
- const fd=new FormData();files.forEach(f=>fd.append('videos',f.file,f.name));
- fd.append('apiKeys',JSON.stringify(keyText.split(/\r?\n|[,;]/).map(x=>x.trim()).filter(Boolean)));
- fd.append('sourceLang',document.getElementById('sourceLang').value);
- try{
-  const response=await fetch('/api/video/process',{method:'POST',body:fd});
-  const raw=await response.text();let data;
-  try{data=JSON.parse(raw)}catch(_){throw new Error('Server មិនបានផ្ញើ JSON ត្រឡប់មកទេ (HTTP '+response.status+'). សូមពិនិត្យ Render Backend /api/video/process។')}
-  if(!response.ok)throw new Error(data.error||'Upload failed');
-  document.getElementById('progressText').textContent='បានទទួលការងារ '+data.id+' · កំពុងដំណើរការ';
-  const poll=async()=>{const sres=await fetch(data.statusUrl);const st=await sres.json();
-   document.getElementById('progressFill').style.width=(st.progress||0)+'%';
-   document.getElementById('progressText').textContent=(st.step||st.status)+' · '+(st.progress||0)+'%';
-   if(st.status==='completed'){
-    const chunkLinks=(st.chunks||[]).map(c=>'<div class="queue-item"><span>'+escapeHtml(c.file)+' · '+escapeHtml(c.name)+' · '+fmt(c.start)+'–'+fmt(c.end)+'</span><a style="color:#42e6df" href="'+c.url+'" download>ទាញយក MP4</a></div>').join('');
-    const srtLinks=(st.subtitleFiles||[]).map(x=>'<div class="queue-item"><span>📝 '+escapeHtml(x.file)+' · '+x.cues+' ប្រយោគ</span><a style="color:#42e6df" href="'+x.url+'" download>ទាញយក SRT</a></div>').join('');
-    document.getElementById('progressText').innerHTML='រួចរាល់ · '+st.cues+' ប្រយោគ<br>'+srtLinks+escapeHtml(st.note||'');
-    const result=document.createElement('div');result.className='card';result.innerHTML='<div class="label">⬇️ ទាញយកវីដេអូដែលបានកាត់</div>'+(chunkLinks||'<div class="small">មិនមានឯកសារកង់វីដេអូ</div>');
-    document.querySelector('.timeline.card').appendChild(result);
-    btn.disabled=false;btn.textContent='▶ ចាប់ផ្ដើមបកប្រែអូតូ';return;
-   }
-   if(st.status==='failed'){document.getElementById('progressText').textContent='បរាជ័យ៖ '+st.error;btn.disabled=false;btn.textContent='▶ សាកល្បងម្ដងទៀត';return;}
-   setTimeout(poll,2500);
-  };poll();
- }catch(e){document.getElementById('progressText').textContent='កំហុស៖ '+e.message;btn.disabled=false;btn.textContent='▶ សាកល្បងម្ដងទៀត';}
-};
-document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tool]').forEach(x=>x.classList.remove('active'));document.querySelectorAll('[data-tool="'+b.dataset.tool+'"]').forEach(x=>x.classList.add('active'));}));
-</script></body></html>
+<body>
+  <div class="app-shell">
+    <div class="topbar">
+      <div class="brand">Sovan Translate Khmer</div>
+      <label class="btn" for="videoInput">+ ជ្រើសវីដេអូ</label>
+      <input id="videoInput" type="file" accept="video/*" multiple hidden />
+    </div>
+
+    <div class="card">
+      <div class="video-stage-wrap">
+        <div id="autoTitleBox" class="auto-video-title">ចំណងជើងស្វ័យប្រវត្តិវីដេអូ</div>
+        <div class="video-preview-box">
+          <video id="previewVideo" controls playsinline></video>
+          <div id="blurOverlay" class="sub-blur-overlay"></div>
+          <div id="kmSubOverlay" class="km-sub-overlay"></div>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <div>
+          <div class="field-label"><span>កម្រិតព្រិល</span><span id="blurVal">11px</span></div>
+          <input id="blurRange" type="range" min="0" max="24" value="11" />
+        </div>
+        <div>
+          <div class="field-label"><span>រយៈពេលកាត់ (វិនាទី)</span><span id="chunkVal">45s</span></div>
+          <input id="chunkRange" type="range" min="20" max="60" step="5" value="45" />
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <div>
+          <div class="field-label"><span>ភាសាដើម</span></div>
+          <select id="sourceLang">
+            <option value="auto">ស្វ័យប្រវត្តិ (Auto)</option>
+            <option value="zh">ចិន (Chinese)</option>
+            <option value="en">អង់គ្លេស (English)</option>
+          </select>
+        </div>
+        <div>
+          <div class="field-label"><span>ទម្រង់ទាញយក</span></div>
+          <select id="outputMode">
+            <option value="srt">ឯកសារ .SRT (លឿន)</option>
+            <option value="burn">MP4 ដុតចំណងជើង+ព្រិល+ខ្មែរ</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <div class="field-label"><span>Gemini API Key (បើ Server មិនទាន់កំណត់)</span></div>
+        <input id="apiKeyInput" type="password" placeholder="បញ្ចូល Gemini API Key..." />
+      </div>
+
+      <button id="startAutoBtn" class="btn btn-green" disabled>
+        ⚡ ដំណើរការស្វ័យប្រវត្តិម្តងមួយៗ &amp; ទាញយក
+      </button>
+
+      <div id="statusBox" class="status-box">
+        សូមជ្រើសរើសវីដេអូ ដើម្បីកាត់ជាកង់ៗ បកប្រែ និងទាញយកចូលទូរស័ព្ទស្វ័យប្រវត្តិ។
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field-label">
+        <span>ជួរដំណើរការស្វ័យប្រវត្តិ (Queue)</span>
+        <span id="queueCount">0 ធាតុ</span>
+      </div>
+      <div id="queueList" class="queue-list"></div>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    const videoInput = document.getElementById('videoInput');
+    const previewVideo = document.getElementById('previewVideo');
+    const autoTitleBox = document.getElementById('autoTitleBox');
+    const blurOverlay = document.getElementById('blurOverlay');
+    const kmSubOverlay = document.getElementById('kmSubOverlay');
+    const blurRange = document.getElementById('blurRange');
+    const blurVal = document.getElementById('blurVal');
+    const chunkRange = document.getElementById('chunkRange');
+    const chunkVal = document.getElementById('chunkVal');
+    const sourceLang = document.getElementById('sourceLang');
+    const outputMode = document.getElementById('outputMode');
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const startAutoBtn = document.getElementById('startAutoBtn');
+    const statusBox = document.getElementById('statusBox');
+    const queueList = document.getElementById('queueList');
+    const queueCount = document.getElementById('queueCount');
+
+    let queueItems = [];
+    let isRunning = false;
+
+    function makeAutoTitle(rawName, idx) {
+      const clean = String(rawName || '')
+        .replace(/\.[^/.]+$/, '')
+        .replace(/[_-]+/g, ' ')
+        .trim();
+      return clean || `វីដេអូភាគទី ${idx + 1}`;
+    }
+
+    function setBlur(px) {
+      const n = Number(px) || 0;
+      blurVal.textContent = n + 'px';
+      blurOverlay.style.display = n > 0 ? 'block' : 'none';
+      blurOverlay.style.backdropFilter = `blur(${n}px)`;
+      blurOverlay.style.webkitBackdropFilter = `blur(${n}px)`;
+    }
+
+    blurRange.addEventListener('input', () => setBlur(blurRange.value));
+    chunkRange.addEventListener('input', () => {
+      chunkVal.textContent = chunkRange.value + 's';
+    });
+    setBlur(blurRange.value);
+
+    function renderQueue() {
+      queueCount.textContent = `${queueItems.length} ធាតុ`;
+      queueList.innerHTML = '';
+      queueItems.forEach((it, idx) => {
+        const row = document.createElement('div');
+        row.className = 'queue-item';
+        const badgeText =
+          it.status === 'done' ? 'រួចរាល់' :
+          it.status === 'processing' ? 'កំពុងដំណើរការ' : 'រង់ចាំ';
+        const badgeClass =
+          it.status === 'done' ? 'badge done' :
+          it.status === 'processing' ? 'badge run' : 'badge';
+        row.innerHTML = `
+          <div class="queue-name">${idx + 1}. ${escapeHtml(it.autoTitle)}</div>
+          <span class="${badgeClass}">${badgeText}</span>
+        `;
+        row.addEventListener('click', () => loadItemIntoPreview(it));
+        queueList.appendChild(row);
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function loadItemIntoPreview(item) {
+      autoTitleBox.textContent = item.autoTitle;
+      kmSubOverlay.textContent = '';
+      if (item.url) {
+        previewVideo.src = item.url;
+      } else if (item.file) {
+        previewVideo.src = URL.createObjectURL(item.file);
+      }
+      bindCuesToVideo(item.cues || []);
+    }
+
+    function bindCuesToVideo(cues) {
+      previewVideo.removeEventListener('timeupdate', previewVideo._onKmTime);
+      previewVideo._onKmTime = () => {
+        const t = previewVideo.currentTime || 0;
+        const active = cues.find(c => t >= c.start && t <= c.end);
+        kmSubOverlay.textContent = active ? active.text : '';
+      };
+      previewVideo.addEventListener('timeupdate', previewVideo._onKmTime);
+    }
+
+    function parseSrt(srtText) {
+      const blocks = String(srtText || '').replace(/^\uFEFF/, '').trim().split(/\r?\n\r?\n+/);
+      const out = [];
+      for (const b of blocks) {
+        const lines = b.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+        const tl = lines.find(x => x.includes('-->'));
+        if (!tl) continue;
+        const [a, bTime] = tl.split('-->').map(x => x.trim());
+        const st = toSec(a), en = toSec(bTime);
+        const txt = lines.slice(lines.indexOf(tl) + 1).join('\n').trim();
+        if (Number.isFinite(st) && Number.isFinite(en) && txt) {
+          out.push({ start: st, end: en, text: txt });
+        }
+      }
+      return out;
+    }
+
+    function toSec(t) {
+      const m = String(t || '').match(/(\d+):(\d+):(\d+)[,.](\d+)/);
+      if (!m) return NaN;
+      return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) + Number(m[4]) / 1000;
+    }
+
+    function triggerDownload(url, fileName) {
+      if (!url) return;
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName || 'download';
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    async function pollJob(statusUrl, label) {
+      while (true) {
+        const r = await fetch(statusUrl);
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || 'មិនអាចពិនិត្យស្ថានភាពបាន');
+        statusBox.textContent = `${label}: ${data.step || data.status} (${data.progress ?? 0}%)`;
+        if (data.status === 'completed') return data;
+        if (data.status === 'failed') throw new Error(data.error || 'ការងារបរាជ័យ');
+        await new Promise(res => setTimeout(res, 1500));
+      }
+    }
+
+    async function processSingleItem(item, index, total) {
+      const prefix = `[${index + 1}/${total}] ${item.autoTitle}`;
+      statusBox.textContent = `${prefix} — កំពុងបញ្ជូនទៅ Server...`;
+
+      const fd = new FormData();
+      fd.append('videos', item.file);
+      fd.append('sourceLang', sourceLang.value);
+      const keyVal = apiKeyInput.value.trim();
+      if (keyVal) fd.append('apiKeys', JSON.stringify([keyVal]));
+
+      const startRes = await fetch('/api/video/process', { method: 'POST', body: fd });
+      const startData = await startRes.json();
+      if (!startRes.ok) throw new Error(startData.error || 'បរាជ័យចាប់ផ្តើមដំណើរការ');
+
+      const doneJob = await pollJob(startData.statusUrl, prefix);
+      const subInfo = doneJob.subtitleFiles?.[0];
+      let cues = [];
+      let srtBlob = null;
+
+      if (subInfo?.url) {
+        const srtResp = await fetch(subInfo.url);
+        const srtText = await srtResp.text();
+        cues = parseSrt(srtText);
+        srtBlob = new Blob([srtText], { type: 'text/plain;charset=utf-8' });
+      }
+      item.cues = cues;
+      bindCuesToVideo(cues);
+
+      // ពង្រីកកង់វីដេអូ (chunks) ដាក់ចូលជួរខាងក្រោមដើម្បីដំណើរការបន្តស្វ័យប្រវត្តិ
+      if (Array.isArray(doneJob.chunks) && doneJob.chunks.length > 1 && !item._expandedChunks) {
+        item._expandedChunks = true;
+        const chunkEntries = [];
+        for (let ci = 0; ci < doneJob.chunks.length; ci++) {
+          const ch = doneJob.chunks[ci];
+          const chBlob = await (await fetch(ch.url)).blob();
+          const chFile = new File([chBlob], `${item.autoTitle}_part${ci + 1}.mp4`, { type: 'video/mp4' });
+          chunkEntries.push({
+            file: chFile,
+            url: ch.url,
+            autoTitle: `${item.autoTitle} — កង់ ${ci + 1}/${doneJob.chunks.length}`,
+            status: 'pending',
+            cues: [],
+            _expandedChunks: true
+          });
+        }
+        queueItems.splice(index + 1, 0, ...chunkEntries);
+        renderQueue();
+      }
+
+      if (outputMode.value === 'burn' && srtBlob) {
+        statusBox.textContent = `${prefix} — កំពុងដុតចំណងជើង + ព្រិល + អក្សរខ្មែរ...`;
+        const burnFd = new FormData();
+        burnFd.append('video', item.file);
+        burnFd.append('srt', srtBlob, `${item.autoTitle}_khmer.srt`);
+        burnFd.append('title', item.autoTitle);
+        burnFd.append('enableBlur', String(Number(blurRange.value) > 0));
+        burnFd.append('blurSigma', String(Math.max(6, Number(blurRange.value) * 2)));
+
+        const burnRes = await fetch('/api/burn-srt', { method: 'POST', body: burnFd });
+        const burnData = await burnRes.json();
+        if (!burnRes.ok) throw new Error(burnData.error || 'បរាជ័យដុតវីដេអូ');
+
+        return {
+          downloadUrl: burnData.url,
+          fileName: burnData.fileName || `${item.autoTitle}_khmer.mp4`
+        };
+      }
+
+      return {
+        downloadUrl: subInfo?.url || '',
+        fileName: `${item.autoTitle}_khmer.srt`
+      };
+    }
+
+    videoInput.addEventListener('change', () => {
+      const files = Array.from(videoInput.files || []);
+      if (!files.length) return;
+
+      queueItems = files.map((f, idx) => ({
+        file: f,
+        url: '',
+        autoTitle: makeAutoTitle(f.name, idx),
+        status: 'pending',
+        cues: [],
+        _expandedChunks: false
+      }));
+
+      renderQueue();
+      loadItemIntoPreview(queueItems[0]);
+      startAutoBtn.disabled = false;
+      statusBox.textContent = `បានបញ្ចូល ${queueItems.length} វីដេអូ។ ចុចប៊ូតុងដើម្បីដំណើរការស្វ័យប្រវត្តិម្តងមួយៗរហូតចប់។`;
+    });
+
+    startAutoBtn.addEventListener('click', async () => {
+      if (isRunning || !queueItems.length) return;
+      isRunning = true;
+      startAutoBtn.disabled = true;
+      videoInput.disabled = true;
+
+      try {
+        for (let i = 0; i < queueItems.length; i++) {
+          const item = queueItems[i];
+          if (item.status === 'done') continue;
+          item.status = 'processing';
+          renderQueue();
+          loadItemIntoPreview(item);
+
+          const res = await processSingleItem(item, i, queueItems.length);
+          item.status = 'done';
+          item.downloadUrl = res.downloadUrl;
+          item.fileName = res.fileName;
+          renderQueue();
+
+          if (item.downloadUrl) {
+            statusBox.textContent = `កំពុងទាញយក "${item.fileName}" ចូលទូរស័ព្ទ...`;
+            triggerDownload(item.downloadUrl, item.fileName);
+            await new Promise(r => setTimeout(r, 700));
+          }
+        }
+        statusBox.textContent = 'បញ្ចប់ទាំងអស់ដោយជោគជ័យ! ឯកសារត្រូវបានទាញយកចូលទូរស័ព្ទរួចរាល់។';
+      } catch (err) {
+        statusBox.textContent = `កំហុស៖ ${err.message}`;
+      } finally {
+        isRunning = false;
+        startAutoBtn.disabled = false;
+        videoInput.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
