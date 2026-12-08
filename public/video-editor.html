@@ -38,7 +38,7 @@
 <div class="card timeline"><div class="label">📚 បញ្ជីការងារវីដេអូ</div><div class="queue" id="queue"><div class="small">មិនទាន់មានវីដេអូក្នុងបញ្ជីទេ</div></div><div class="progress"><i id="progressFill"></i></div><div class="small" id="progressText">ត្រៀមរួចរាល់ · 0%</div>
 <div class="controls"><button class="secondary" id="clearBtn">សម្អាតបញ្ជី</button><button class="primary" id="processBtn">▶ ចាប់ផ្ដើមបកប្រែអូតូ</button></div>
 </div>
-<div class="notice"><b>ចំណាំអំពីសមត្ថភាព៖</b> ផ្ទាំងនេះកំពុងរៀបចំការមើលជាមុន ការបែងចែកកង់ និងការដាក់ចំណងជើង/Logo។ ការរកអក្សរដោយ OCR, Blur តាមអក្សរដែលផ្លាស់ទី, បកប្រែ, បង្កើតសំឡេងខ្មែរ និង Export MP4 ត្រូវការភ្ជាប់មុខងារ AI/FFmpeg នៅ Backend បន្ថែម។ មិនទាន់អះអាងថាដំណើរការទាំងនោះរួចទេ។ ការងារ Cloud ត្រូវការអ៊ីនធឺណិត; Offline អាចមើលវីដេអូ និងរៀបចំកង់បានតែប៉ុណ្ណោះ។</div>
+<div class="notice"><b>ស្ថានភាពមុខងារ៖</b> ជ្រើសរើសវីដេអូហើយប្រព័ន្ធចាប់ផ្តើមដំណើរការដោយស្វ័យប្រវត្តិ កាត់ MP4 ជាកង់ៗ 45 វិនាទី បកប្រែសំឡេងទៅជាអត្ថបទខ្មែរ និងផ្តល់តំណទាញយកកង់ MP4 និងឯកសារ SRT។ ការព្រិលអក្សរចិនដោយ OCR, ដាក់អក្សរខ្មែរចូលក្នុងរូបភាព MP4, បង្កើតសំឡេងខ្មែរជំនួស, lip-sync និងបង្កើតចំណងជើងរឿងដោយ AI មិនទាន់មានក្នុង Backend បច្ចុប្បន្នទេ។ ត្រូវការអ៊ីនធឺណិតសម្រាប់ការបកប្រែ។</div>
 </section></div></main>
 <script>
 const video=document.getElementById('video'), input=document.getElementById('videos'), segments=document.getElementById('segments'), queue=document.getElementById('queue');
@@ -46,7 +46,26 @@ let files=[], chunks=[], currentUrl=null;
 const fmt=s=>{s=Math.max(0,Math.floor(s||0));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 function renderQueue(){queue.innerHTML=files.length?files.map((f,i)=>'<div class="queue-item"><span>'+(i+1)+'. '+escapeHtml(f.name)+'</span><span>'+ (f.duration?fmt(f.duration):'កំពុងអាន...')+'</span></div>').join(''):'<div class="small">មិនទាន់មានវីដេអូក្នុងបញ្ជីទេ</div>';document.getElementById('fileInfo').textContent=files.length+' ឯកសារ · '+(files.reduce((a,f)=>a+(f.size||0),0)/1024/1024).toFixed(1)+' MB';}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-input.addEventListener('change',async e=>{files=Array.from(e.target.files||[]).map(file=>({file,name:file.name,size:file.size,duration:0}));renderQueue();if(!files.length)return;loadFile(0);for(let i=0;i<files.length;i++){files[i].duration=await getDuration(files[i].file);}renderQueue();buildChunks();});
+function restoreSavedKeys(){
+ try{
+  const slots=JSON.parse(localStorage.getItem('sovan_key_slots')||'[]');
+  const keys=Array.isArray(slots)?slots.filter(x=>x&&x.enabled!==false&&/^(AIza|AQ\\.)[0-9A-Za-z._-]{25,80}$/.test(String(x.key||'').trim())).map(x=>String(x.key).trim()):[];
+  const legacy=(localStorage.getItem('sovan_gemini_keys')||'').split(',').map(x=>x.trim()).filter(Boolean);
+  const box=document.getElementById('apiKeysInput');if(box&&!box.value)box.value=[...new Set([...keys,...legacy])].join('\\n');
+ }catch(_){}
+}
+restoreSavedKeys();
+let autoStartTimer=null;
+input.addEventListener('change',async e=>{
+ files=Array.from(e.target.files||[]).map(file=>({file,name:file.name,size:file.size,duration:0}));
+ renderQueue();if(!files.length)return;
+ loadFile(0);
+ for(let i=0;i<files.length;i++){files[i].duration=await getDuration(files[i].file);}
+ renderQueue();buildChunks();
+ document.getElementById('progressText').textContent='បានបញ្ចូលវីដេអូរួច · បានកាត់ជាកង់ៗ '+chunks.length+' កង់ · កំពុងចាប់ផ្តើមបកប្រែ...';
+ if(autoStartTimer)clearTimeout(autoStartTimer);
+ autoStartTimer=setTimeout(()=>document.getElementById('processBtn').click(),700);
+});
 function getDuration(file){return new Promise(resolve=>{const u=URL.createObjectURL(file),v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>{const d=v.duration;URL.revokeObjectURL(u);resolve(Number.isFinite(d)?d:0)};v.onerror=()=>{URL.revokeObjectURL(u);resolve(0)};v.src=u;});}
 function loadFile(i){if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=URL.createObjectURL(files[i].file);video.src=currentUrl;video.hidden=false;document.getElementById('emptyPreview').hidden=true;video.load();}
 function buildChunks(){chunks=[];files.forEach((f,fi)=>{const count=Math.ceil((f.duration||0)/45);for(let n=0;n<count;n++)chunks.push({fileIndex:fi,index:n,start:n*45,end:Math.min((n+1)*45,f.duration),label:'វីដេអូ '+(fi+1)+' · '+(n+1)});});document.getElementById('chunkCount').textContent=chunks.length;segments.innerHTML=chunks.length?chunks.map((c,i)=>'<button class="segment" data-i="'+i+'">'+(i+1)+'<br>'+fmt(c.start)+'–'+fmt(c.end)+'</button>').join(''):'<span class="small">មិនអាចអានប្រវែងវីដេអូបាន</span>';segments.querySelectorAll('button').forEach(b=>b.onclick=()=>selectChunk(+b.dataset.i));}
@@ -81,7 +100,9 @@ document.getElementById('processBtn').onclick=async()=>{
  fd.append('sourceLang',document.getElementById('sourceLang').value);
  try{
   const response=await fetch('/api/video/process',{method:'POST',body:fd});
-  const data=await response.json();if(!response.ok)throw new Error(data.error||'Upload failed');
+  const raw=await response.text();let data;
+  try{data=JSON.parse(raw)}catch(_){throw new Error('Server មិនបានផ្ញើ JSON ត្រឡប់មកទេ (HTTP '+response.status+'). សូមពិនិត្យ Render Backend /api/video/process។')}
+  if(!response.ok)throw new Error(data.error||'Upload failed');
   document.getElementById('progressText').textContent='បានទទួលការងារ '+data.id+' · កំពុងដំណើរការ';
   const poll=async()=>{const sres=await fetch(data.statusUrl);const st=await sres.json();
    document.getElementById('progressFill').style.width=(st.progress||0)+'%';
