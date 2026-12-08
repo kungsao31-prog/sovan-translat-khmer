@@ -174,10 +174,10 @@
   <div class="chat-box" id="videoSection" style="display:none;">
     <div>
       <input type="file" id="videoFileInput" accept="video/*" style="display:none" onchange="handleVideoUpload(event)" />
-      <div class="upload-box" onclick="document.getElementById('videoFileInput').click()">
+      <div class="upload-box" onclick="window.location.href='/video-editor.html'">
         <div style="font-size:36px;">📁</div>
-        <h3 style="color:#38bdf8; margin-top:8px;">ចុចជ្រើសរើសវីដេអូនៅទីនេះ</h3>
-        <p style="color:#94a3b8; font-size:12px; margin-top:4px;">បកប្រែ និងបញ្ចូលសំឡេងខ្មែរដោយស្វ័យប្រវត្តិ</p>
+        <h3 style="color:#38bdf8; margin-top:8px;">បើក Video Studio ដើម្បីដាក់វីដេអូ និងកាត់ជាកង់ៗ</h3>
+        <p style="color:#94a3b8; font-size:12px; margin-top:4px;">ដាក់វីដេអូ → កាត់ជាកង់ៗ → បកប្រែ និងទាញយក</p>
       </div>
       <div class="progress-wrap" id="videoProgressWrap">
         <div id="videoStepText" style="font-size:13px; color:#38bdf8;">កំពុងរៀបចំ...</div>
@@ -503,51 +503,7 @@
   }
 
   async function handleVideoUpload(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const keys = getKeysArray();
-    if (!keys.length) {
-      toggleKeyPanel(true);
-      return alert('សូមបញ្ចូល API Key ត្រឹមត្រូវ (✅) ជាមុនសិន!');
-    }
-    const wrap = document.getElementById('videoProgressWrap');
-    const stepText = document.getElementById('videoStepText');
-    const bar = document.getElementById('videoBarFill');
-    const dlBtn = document.getElementById('videoDownloadBtn');
-    wrap.style.display = 'block';
-    dlBtn.style.display = 'none';
-    stepText.textContent = 'កំពុងបញ្ជូនវីដេអូ...';
-    bar.style.width = '10%';
-    const fd = new FormData();
-    fd.append('video', file);
-    fd.append('apiKeys', JSON.stringify(keys));
-    try {
-      const res = await fetch('/api/auto-dub', { method: 'POST', body: fd });
-      const data = await res.json();
-      if (!data.success) throw new Error(data.error);
-      const poll = setInterval(async () => {
-        const sRes = await fetch('/api/status/' + data.jobId);
-        const job = await sRes.json();
-        if (job.status === 'processing') {
-          bar.style.width = job.progress + '%';
-          stepText.textContent = job.step + ' (' + job.progress + '%)';
-        } else if (job.status === 'done') {
-          clearInterval(poll);
-          bar.style.width = '100%';
-          stepText.style.color = '#10b981';
-          stepText.textContent = '✅ ' + job.step;
-          dlBtn.href = job.downloadUrl;
-          dlBtn.style.display = 'block';
-        } else if (job.status === 'error') {
-          clearInterval(poll);
-          stepText.style.color = '#ef4444';
-          stepText.textContent = '❌ ' + job.error;
-        }
-      }, 2500);
-    } catch (err) {
-      stepText.style.color = '#ef4444';
-      stepText.textContent = '❌ ' + err.message;
-    }
+    window.location.href = '/video-editor.html';
   }
 </script>
 </body>
