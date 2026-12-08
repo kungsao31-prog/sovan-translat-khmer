@@ -618,3 +618,178 @@
   </script>
 </body>
 </html>
+<section id="aotoRanSection" style="max-width:420px;width:100%;margin:16px auto 28px;padding:10px;border-radius:14px;background:#11182c;border:1px solid #283655;color:#f8fafc;box-sizing:border-box;overflow-x:hidden;font-family:system-ui,-apple-system,'Noto Sans Khmer',sans-serif;">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+    <strong style="font-size:14px;">⚡ អូតូ រ៉ាប់ — AOTO RAN</strong>
+    <label for="ranFileInput" style="background:#2563eb;color:#fff;padding:7px 10px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">+ ជ្រើសវីដេអូ</label>
+    <input id="ranFileInput" type="file" accept="video/*" multiple hidden />
+  </div>
+
+  <div style="width:100%;max-width:300px;margin:0 auto 8px;display:flex;flex-direction:column;gap:6px;">
+    <div id="ranAutoTitle" style="padding:6px 8px;border-radius:9px;background:#090d16;border:1px solid #283655;font-size:12px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">ចំណងជើងស្វ័យប្រវត្តិ</div>
+    <div style="position:relative;width:100%;max-height:220px;aspect-ratio:9/12;border-radius:10px;overflow:hidden;background:#050811;border:1px solid #283655;">
+      <video id="ranPreviewVideo" controls playsinline style="width:100%;height:100%;max-height:220px;object-fit:contain;display:block;"></video>
+      <div id="ranBlurLayer" style="position:absolute;left:6%;right:6%;bottom:9%;height:18%;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:rgba(0,0,0,0.35);border-radius:6px;pointer-events:none;z-index:2;"></div>
+      <div id="ranKmSubLayer" style="position:absolute;left:5%;right:5%;bottom:10%;z-index:3;text-align:center;color:#fde047;font-size:12px;font-weight:700;text-shadow:0 1px 3px #000,0 0 6px #000;pointer-events:none;"></div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+    <div>
+      <span style="font-size:11px;color:#94a3b8;">របៀបបង្កើត</span>
+      <select id="ranModeSelect" style="width:100%;margin-top:3px;padding:7px;border-radius:8px;background:#18223b;color:#f8fafc;border:1px solid #283655;font-size:12px;">
+        <option value="srt">Transcript + បកប្រែ (.SRT)</option>
+        <option value="burn">ដុតចំណងជើង+ព្រិល+ខ្មែរ (.MP4)</option>
+      </select>
+    </div>
+    <div>
+      <span style="font-size:11px;color:#94a3b8;">ព្រិលបិទអក្សរដើម (px)</span>
+      <input id="ranBlurRange" type="range" min="0" max="24" value="10" style="width:100%;margin-top:8px;" />
+    </div>
+  </div>
+
+  <button id="ranRunQueueBtn" disabled style="width:100%;padding:10px;border:none;border-radius:10px;background:#10b981;color:#052e16;font-size:13px;font-weight:800;cursor:pointer;opacity:0.55;">
+    ▶ រត់អូតូម្តងមួយៗ &amp; ទាញយក
+  </button>
+
+  <div id="ranStatusText" style="margin-top:8px;padding:7px 9px;border-radius:8px;background:#18223b;font-size:12px;color:#cbd5e1;">ត្រៀមរួចរាល់សម្រាប់ អូតូ រ៉ាប់។</div>
+  <div id="ranQueueBox" style="margin-top:8px;display:flex;flex-direction:column;gap:5px;max-height:180px;overflow-y:auto;"></div>
+</section>
+
+<script>
+(() => {
+  const fileEl = document.getElementById('ranFileInput');
+  const videoEl = document.getElementById('ranPreviewVideo');
+  const titleEl = document.getElementById('ranAutoTitle');
+  const blurEl = document.getElementById('ranBlurLayer');
+  const kmEl = document.getElementById('ranKmSubLayer');
+  const modeEl = document.getElementById('ranModeSelect');
+  const blurRangeEl = document.getElementById('ranBlurRange');
+  const runBtn = document.getElementById('ranRunQueueBtn');
+  const statusEl = document.getElementById('ranStatusText');
+  const queueBox = document.getElementById('ranQueueBox');
+  if (!fileEl || !runBtn) return;
+
+  let items = [];
+  let running = false;
+
+  blurRangeEl.addEventListener('input', () => {
+    const px = Number(blurRangeEl.value) || 0;
+    blurEl.style.display = px > 0 ? 'block' : 'none';
+    blurEl.style.backdropFilter = `blur(${px}px)`;
+    blurEl.style.webkitBackdropFilter = `blur(${px}px)`;
+  });
+
+  function makeTitle(name, idx) {
+    return String(name || '').replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim() || `ភាគទី ${idx + 1}`;
+  }
+
+  function renderQueue() {
+    queueBox.innerHTML = '';
+    items.forEach((it, i) => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:#18223b;font-size:12px;';
+      row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${i + 1}. ${it.title}</span><span>${it.done ? '✓ រួច' : (it.active ? 'កំពុងដំណើរការ...' : 'រង់ចាំ')}</span>`;
+      queueBox.appendChild(row);
+    });
+  }
+
+  function saveFile(url, name) {
+    if (!url) return;
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  fileEl.addEventListener('change', () => {
+    const list = Array.from(fileEl.files || []);
+    if (!list.length) return;
+    items = list.map((f, idx) => ({
+      file: f,
+      title: makeTitle(f.name, idx),
+      url: URL.createObjectURL(f),
+      done: false,
+      active: false
+    }));
+    renderQueue();
+    titleEl.textContent = items[0].title;
+    videoEl.src = items[0].url;
+    runBtn.disabled = false;
+    runBtn.style.opacity = '1';
+    statusEl.textContent = `បានជ្រើស ${items.length} វីដេអូ។ ចុចប៊ូតុងដើម្បីរត់អូតូម្តងមួយៗ។`;
+  });
+
+  runBtn.addEventListener('click', async () => {
+    if (running || !items.length) return;
+    running = true;
+    runBtn.disabled = true;
+    runBtn.style.opacity = '0.55';
+    try {
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        if (it.done) continue;
+        it.active = true;
+        renderQueue();
+        titleEl.textContent = it.title;
+        videoEl.src = it.url;
+        kmEl.textContent = '';
+        statusEl.textContent = `[${i + 1}/${items.length}] កំពុងដំណើរការ "${it.title}"...`;
+
+        const fd = new FormData();
+        fd.append('videos', it.file);
+        fd.append('sourceLang', 'auto');
+        const startR = await fetch('/api/video/process', { method: 'POST', body: fd });
+        const startD = await startR.json();
+        if (!startR.ok) throw new Error(startD.error || 'បរាជ័យចាប់ផ្តើម');
+
+        let job = null;
+        while (true) {
+          const stR = await fetch(startD.statusUrl);
+          job = await stR.json();
+          if (!stR.ok) throw new Error(job.error || 'ពិនិត្យស្ថានភាពបរាជ័យ');
+          statusEl.textContent = `[${i + 1}/${items.length}] ${job.step || job.status} (${job.progress ?? 0}%)`;
+          if (job.status === 'completed') break;
+          if (job.status === 'failed') throw new Error(job.error || 'ការងារបរាជ័យ');
+          await new Promise(r => setTimeout(r, 1500));
+        }
+
+        const sub = job.subtitleFiles?.[0];
+        let dlUrl = sub?.url || '';
+        let dlName = `${it.title}_khmer.srt`;
+
+        if (modeEl.value === 'burn' && sub?.url) {
+          const srtText = await (await fetch(sub.url)).text();
+          const bFd = new FormData();
+          bFd.append('video', it.file);
+          bFd.append('srt', new Blob([srtText], { type: 'text/plain;charset=utf-8' }), `${it.title}.srt`);
+          bFd.append('title', it.title);
+          bFd.append('enableBlur', String((Number(blurRangeEl.value) || 0) > 0));
+          const bR = await fetch('/api/burn-srt', { method: 'POST', body: bFd });
+          const bD = await bR.json();
+          if (!bR.ok) throw new Error(bD.error || 'ដុត MP4 បរាជ័យ');
+          dlUrl = bD.url;
+          dlName = bD.fileName || `${it.title}_khmer.mp4`;
+        }
+
+        it.active = false;
+        it.done = true;
+        renderQueue();
+        if (dlUrl) {
+          saveFile(dlUrl, dlName);
+          await new Promise(r => setTimeout(r, 650));
+        }
+      }
+      statusEl.textContent = 'បញ្ចប់ទាំងអស់ដោយជោគជ័យ!';
+    } catch (e) {
+      statusEl.textContent = `កំហុស៖ ${e.message}`;
+    } finally {
+      running = false;
+      runBtn.disabled = false;
+      runBtn.style.opacity = '1';
+    }
+  });
+})();
+</script>
