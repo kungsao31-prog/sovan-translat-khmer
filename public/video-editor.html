@@ -88,6 +88,31 @@
  .edit-options{grid-template-columns:minmax(0,1fr)}
 }
 
+
+/* FORCE PHONE-ONLY EDITOR LAYOUT ON EVERY SCREEN SIZE */
+html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!important}
+body{padding:6px!important}
+.app{width:100%!important;max-width:440px!important;margin:0 auto!important}
+.head{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;padding:9px!important}
+.head nav{justify-content:space-between!important}
+.layout{display:flex!important;flex-direction:column!important;gap:8px!important;width:100%!important}
+.tools{display:flex!important;flex-direction:row!important;justify-content:space-around!important;gap:4px!important;width:100%!important;padding:6px!important}
+.tools .tool{flex:1!important;min-width:0!important;min-height:42px!important;padding:4px 1px!important;font-size:10px!important}
+.tools .small{display:none!important}
+.workspace{width:100%!important;min-width:0!important;padding:7px!important}
+.toolbar{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important}
+.toolbar button{min-width:0!important;padding:7px 1px!important;font-size:10px!important}
+.preview-wrap{display:flex!important;flex-direction:column!important;align-items:center!important;gap:8px!important;width:100%!important}
+.preview-wrap>div,.preview-wrap>aside{width:100%!important;min-width:0!important}
+.preview-wrap .preview,#preview{display:flex!important;position:relative!important;box-sizing:border-box!important;width:min(68vw,240px)!important;max-width:240px!important;min-width:0!important;height:auto!important;min-height:0!important;aspect-ratio:9/16!important;margin:0 auto!important;overflow:hidden!important;flex:none!important}
+.preview-wrap .preview video,#preview video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;object-fit:contain!important;background:#000!important}
+.preview-controls{width:100%!important;gap:5px!important;padding:6px!important}
+.preview-controls button{padding:7px 8px!important}
+.preview-controls input[type=range]{min-width:35px!important}
+.side{display:flex!important;flex-direction:column!important;width:100%!important;min-width:0!important}
+.card,.timeline{width:100%!important;min-width:0!important}
+.edit-options{grid-template-columns:minmax(0,1fr)!important}
+
 </style>
 </head>
 <body><main class="app">
