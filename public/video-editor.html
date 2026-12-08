@@ -33,13 +33,13 @@
 <div style="flex:1"><div id="coverInfo" class="small">មិនទាន់មានរូប Cover ទេ</div><button type="button" id="clearCover" class="secondary" style="margin-top:8px;padding:7px 10px">លុប Cover</button></div>
 </div><div class="small">រូប Cover សម្រាប់ Poster/thumbnail មិនមែនជារូបបញ្ចូលក្នុងវីដេអូដោយស្វ័យប្រវត្តិទេ។</div></div>
 <div class="card"><div class="label">✍️ ចំណងជើងរឿង</div><input id="titleInput" placeholder="សរសេរចំណងជើងរឿង..." maxlength="100"><div class="label">📝 អក្សរខ្មែរលើវីដេអូ</div><textarea id="subtitleInput" placeholder="បញ្ចូលអត្ថបទខ្មែរ..."></textarea><div class="label">រូប Logo / watermark<div class="label">🎨 កែរចនាប័ទ្មអក្សរ</div><div class="edit-options"><label>ពណ៌អក្សរ<input type="color" id="textColor" value="#ffffff"></label><label>ទំហំអក្សរ<select id="textSize"><option value="14">តូច</option><option value="19" selected>មធ្យម</option><option value="25">ធំ</option><option value="32">ធំខ្លាំង</option></select></label><label>ចលនាអក្សរ<select id="textAnimation"><option value="none">គ្មាន</option><option value="scroll">រត់ឡើង</option><option value="bounce">លោត</option></select></label><label>កម្រិត Blur<input type="range" id="blurStrength" min="2" max="24" value="12"></label></div><div class="label" style="margin-top:10px">◉ តំបន់ព្រិលក្នុង Preview</div><label class="small"><input type="checkbox" id="showBlur"> បង្ហាញតំបន់ Blur (អាចអូស/ប្ដូរទំហំក្នុង Preview)</label><div class="small">ការកែពណ៌/ទំហំ/ចលនា និង Blur នៅទីនេះសម្រាប់ Preview; ការដុតបញ្ចូលទៅ MP4 ចុងក្រោយត្រូវការម៉ាស៊ីន Render Backend បន្ថែម។</div></div><input id="logoInput" type="file" accept="image/*"><label class="small">អាចបង្រួម/ពង្រីកតាមទំហំ preview នៅជំហានកែសម្រួល</label></div>
-<div class="card"><div class="label">🔑 Gemini API Keys (អាចដាក់ច្រើន)</div><textarea id="apiKeysInput" placeholder="បញ្ចូល API Key មួយក្នុងមួយបន្ទាត់"></textarea><div class="small">ប្រព័ន្ធនឹងសាកល្បង Key បន្ទាប់នៅពេល Key មុនបរាជ័យ។ ការប្រើប្រាស់ត្រូវគោរព quota របស់ API។</div><div class="label">⚙️ កំណត់ការបកប្រែ</div><select id="sourceLang"><option value="auto">ស្គាល់ភាសាដោយស្វ័យប្រវត្តិ</option><option value="zh">ចិន</option><option value="en">អង់គ្លេស</option><option value="th">ថៃ</option><option value="vi">វៀតណាម</option><option value="ko">កូរ៉េ</option><option value="ja">ជប៉ុន</option><option value="fr">បារាំង</option><option value="id">ឥណ្ឌូនេស៊ី</option><option value="ms">ម៉ាឡេស៊ី</option></select><select id="voice"><option value="male">សំឡេងប្រុសខ្មែរ</option><option value="female">សំឡេងស្រីខ្មែរ</option></select><label class="small"><input type="checkbox" id="autoBlur" checked> ព្រិលអក្សរបរទេសដោយស្វ័យប្រវត្តិ (ត្រូវការ OCR backend)</label></div>
+<div class="card"><div class="label">🔑 Gemini API Keys (អាចដាក់ច្រើន)</div><textarea id="apiKeysInput" placeholder="បញ្ចូល API Key មួយក្នុងមួយបន្ទាត់"></textarea><div class="small">ប្រព័ន្ធនឹងសាកល្បង Key បន្ទាប់នៅពេល Key មុនបរាជ័យ។ Key ត្រូវបានផ្ញើទៅ Backend សម្រាប់ការបកប្រែ ហើយមិនត្រូវដាក់ Key សម្ងាត់នៅលើឧបករណ៍សាធារណៈ។</div><div class="label">⚙️ កំណត់ការបកប្រែ</div><select id="sourceLang"><option value="auto">ស្គាល់ភាសាដោយស្វ័យប្រវត្តិ</option><option value="zh">ចិន</option><option value="en">អង់គ្លេស</option><option value="th">ថៃ</option><option value="vi">វៀតណាម</option><option value="ko">កូរ៉េ</option><option value="ja">ជប៉ុន</option><option value="fr">បារាំង</option><option value="id">ឥណ្ឌូនេស៊ី</option><option value="ms">ម៉ាឡេស៊ី</option></select><select id="voice"><option value="male">សំឡេងប្រុសខ្មែរ</option><option value="female">សំឡេងស្រីខ្មែរ</option></select><label class="small"><input type="checkbox" id="autoBlur" checked> ព្រិលអក្សរបរទេសដោយស្វ័យប្រវត្តិ (ត្រូវការ OCR backend)</label></div>
 </aside>
 </div>
 <div class="card timeline"><div class="label">📚 បញ្ជីការងារវីដេអូ</div><div class="queue" id="queue"><div class="small">មិនទាន់មានវីដេអូក្នុងបញ្ជីទេ</div></div><div class="progress"><i id="progressFill"></i></div><div class="small" id="progressText">ត្រៀមរួចរាល់ · 0%</div>
 <div class="controls"><button class="secondary" id="clearBtn">សម្អាតបញ្ជី</button><button class="primary" id="processBtn">▶ ចាប់ផ្ដើមបកប្រែអូតូ</button></div>
 </div>
-<div class="notice"><b>ស្ថានភាពមុខងារ៖</b> ជ្រើសរើសវីដេអូហើយប្រព័ន្ធចាប់ផ្តើមដំណើរការដោយស្វ័យប្រវត្តិ កាត់ MP4 ជាកង់ៗ 45 វិនាទី បកប្រែសំឡេងទៅជាអត្ថបទខ្មែរ និងផ្តល់តំណទាញយកកង់ MP4 និងឯកសារ SRT។ ការព្រិលអក្សរចិនដោយ OCR, ដាក់អក្សរខ្មែរចូលក្នុងរូបភាព MP4, បង្កើតសំឡេងខ្មែរជំនួស, lip-sync និងបង្កើតចំណងជើងរឿងដោយ AI មិនទាន់មានក្នុង Backend បច្ចុប្បន្នទេ។ ត្រូវការអ៊ីនធឺណិតសម្រាប់ការបកប្រែ។</div>
+<div class="notice"><b>ស្ថានភាពមុខងារ៖</b> ជ្រើសរើសវីដេអូហើយប្រព័ន្ធចាប់ផ្តើមដំណើរការដោយស្វ័យប្រវត្តិ កាត់ MP4 ជាកង់ៗ 45 វិនាទី បកប្រែសំឡេងទៅជាអត្ថបទខ្មែរ និងផ្តល់តំណទាញយកកង់ MP4 និងឯកសារ SRT។ OCR ស្វែងរកអក្សរចិន និង Blur ដោយស្វ័យប្រវត្តិ, ដុតអក្សរខ្មែរចូលក្នុង MP4, បង្កើតសំឡេងខ្មែរជំនួស និង lip-sync មិនទាន់មានក្នុង Backend បច្ចុប្បន្នទេ។ ចំណងជើង និង Logo អាចកែសម្រួលសម្រាប់ Preview ប៉ុណ្ណោះ។ ត្រូវការអ៊ីនធឺណិតសម្រាប់ការបកប្រែ។</div>
 </section></div></main>
 <script>
 const video=document.getElementById('video'), input=document.getElementById('videos'), segments=document.getElementById('segments'), queue=document.getElementById('queue');
@@ -52,7 +52,7 @@ function restoreSavedKeys(){
   const slots=JSON.parse(localStorage.getItem('sovan_key_slots')||'[]');
   const keys=Array.isArray(slots)?slots.filter(x=>x&&x.enabled!==false&&/^(AIza|AQ\\.)[0-9A-Za-z._-]{25,80}$/.test(String(x.key||'').trim())).map(x=>String(x.key).trim()):[];
   const legacy=(localStorage.getItem('sovan_gemini_keys')||'').split(',').map(x=>x.trim()).filter(Boolean);
-  const box=document.getElementById('apiKeysInput');if(box&&!box.value)box.value=[...new Set([...keys,...legacy])].join('\\n');
+  const box=document.getElementById('apiKeysInput');if(box&&!box.value)box.value=[...new Set([...keys,...legacy])].join('\n');
  }catch(_){}
 }
 restoreSavedKeys();
@@ -115,7 +115,7 @@ document.getElementById('processBtn').onclick=async()=>{
  const btn=document.getElementById('processBtn');btn.disabled=true;btn.textContent='កំពុងបញ្ជូន...';
  document.getElementById('progressFill').style.width='2%';
  const fd=new FormData();files.forEach(f=>fd.append('videos',f.file,f.name));
- fd.append('apiKeys',JSON.stringify(keyText.split(/\\r?\\n|,|;/).map(x=>x.trim()).filter(Boolean)));
+ fd.append('apiKeys',JSON.stringify(keyText.split(/\r?\n|[,;]/).map(x=>x.trim()).filter(Boolean)));
  fd.append('sourceLang',document.getElementById('sourceLang').value);
  try{
   const response=await fetch('/api/video/process',{method:'POST',body:fd});
