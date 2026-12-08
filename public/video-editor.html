@@ -47,6 +47,13 @@
   #preview{max-width:220px !important}
 }
 
+
+/* Compact 9:16 preview - override all earlier preview sizing */
+.preview-wrap{grid-template-columns:minmax(0,1fr) !important}
+.preview-wrap>div:first-child{min-width:0 !important}
+.preview-wrap .preview,#preview{display:flex!important;position:relative!important;box-sizing:border-box!important;width:min(100%,220px)!important;max-width:220px!important;min-width:0!important;min-height:0!important;height:auto!important;aspect-ratio:9/16!important;margin:0 auto!important;flex:none!important;overflow:hidden!important}
+.preview-wrap .preview video,#preview video{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-height:none!important;object-fit:contain!important;background:#000!important}
+@media(min-width:761px){.preview-wrap .preview,#preview{width:min(100%,260px)!important;max-width:260px!important}}
 </style>
 </head>
 <body><main class="app">
