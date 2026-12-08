@@ -44,7 +44,7 @@ async function geminiAudio(mp3,keys,lang){
 }
 function srtTime(n){const ms=Math.max(0,Math.round(n*1000)),h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000),x=ms%1000;return [h,m,s].map(v=>String(v).padStart(2,'0')).join(':')+','+String(x).padStart(3,'0')}
 function saveSrt(cues,file){fs.writeFileSync(file,'\uFEFF'+cues.map((c,i)=>(i+1)+'\n'+srtTime(c.start)+' --> '+srtTime(c.end)+'\n'+c.text+'\n').join('\n'),'utf8')}
-app.get('/api/health',(_q,res)=>res.json({ok:true,service:'Sovan Translate Khmer',chunkSeconds:CHUNK,features:{multiUpload:true,chunking:true,chunkMp4Downloads:true,geminiAudioToKhmer:true,srtExport:true,ocrBlur:false,ttsDubbing:false,lipSync:false,offlineAi:false}}));
+app.get('/api/health',(_q,res)=>res.json({ok:true,service:'Sovan Translate Khmer',chunkSeconds:CHUNK,features:{multiUpload:true,chunking:true,chunkMp4Downloads:true,geminiAudioToKhmer:true,srtExport:true,ocrBlur:false,burnedInKhmerSubtitles:false,ttsDubbing:false,lipSync:false,offlineAi:false}}));
 app.get('/api/status/:id',(q,res)=>{const j=jobs.get(q.params.id);if(!j)return res.status(404).json({error:'រកមិនឃើញការងារ'});res.json(j)});
 app.post('/api/video/process',upload.array('videos',Number(process.env.MAX_FILES||20)),async(req,res)=>{
  if(!req.files?.length)return res.status(400).json({error:'សូមជ្រើសរើសវីដេអូ'});
@@ -53,26 +53,24 @@ app.post('/api/video/process',upload.array('videos',Number(process.env.MAX_FILES
  jobs.set(id,{id,status:'processing',progress:0,step:'ទទួលបានឯកសារវីដេអូ',files:req.files.length,createdAt:new Date().toISOString()});
  res.status(202).json({id,status:'processing',statusUrl:'/api/status/'+id});
  (async()=>{try{
-  let all=[],done=0,total=0,chunkFiles=[];const lang=String(req.body.sourceLang||'auto');
-  for(const f of req.files){const d=await duration(f.path);total+=Math.ceil(d/CHUNK); }
+  let done=0,total=0,chunkFiles=[],subtitleFiles=[];const lang=String(req.body.sourceLang||'auto');
+  for(const file of req.files){const d=await duration(file.path);total+=Math.ceil(d/CHUNK);}
   let n=0;
-  for(let fi=0;fi<req.files.length;fi++){const f=req.files[fi],d=await duration(f.path),name=path.parse(f.originalname).name.replace(/[^\p{L}\p{N}_-]/gu,'_');
+  for(let fi=0;fi<req.files.length;fi++){const file=req.files[fi],d=await duration(file.path),name=path.parse(file.originalname).name.replace(/[^\p{L}\p{N}_-]/gu,'_'),fileCues=[];
    for(let start=0;start<d;start+=CHUNK){n++;const len=Math.min(CHUNK,d-start),mp3=path.join(WORK,id+'_'+n+'.mp3');
     const chunkDir=path.join(dir,'chunks');fs.mkdirSync(chunkDir,{recursive:true});const chunkName='part_'+String(n).padStart(3,'0')+'.mp4';const chunkPath=path.join(chunkDir,chunkName);
-    jobs.set(id,{...jobs.get(id),progress:Math.round(done/total*100),step:'កំពុងបំបែកសំឡេង '+n+'/'+total});
-    await run(ffmpeg,['-y','-ss',String(start),'-i',f.path,'-t',String(len),'-c','copy','-movflags','+faststart',chunkPath],120000);
-    chunkFiles.push({name:chunkName,file:f.originalname,part:n,start,end:start+len,url:'/downloads/'+id+'/chunks/'+chunkName});
-    await run(ffmpeg,['-y','-ss',String(start),'-i',f.path,'-t',String(len),'-vn','-ac','1','-ar','16000','-b:a','48k',mp3],120000);
-    let cues=[],lastErr;
-    try{cues=await geminiAudio(mp3,apiKeys,lang);lastErr=null}catch(e){lastErr=e}
-    if(lastErr)throw lastErr;
-    for(const c of cues){const st=Math.max(0,Number(c.start)||0),en=Math.max(st+0.2,Number(c.end)||st+2);if(c.km)all.push({start:start+st,end:start+en,text:String(c.km).trim()})}
+    jobs.set(id,{...jobs.get(id),progress:Math.round(done/total*100),step:'កំពុងកាត់ និងបកប្រែកង់ '+n+'/'+total});
+    await run(ffmpeg,['-y','-ss',String(start),'-i',file.path,'-t',String(len),'-map','0:v:0?','-map','0:a:0?','-c:v','libx264','-preset','veryfast','-crf','24','-c:a','aac','-b:a','128k','-movflags','+faststart',chunkPath],300000);
+    chunkFiles.push({name:chunkName,file:file.originalname,part:n,start,end:start+len,url:'/downloads/'+id+'/chunks/'+chunkName});
+    await run(ffmpeg,['-y','-ss',String(start),'-i',file.path,'-t',String(len),'-vn','-ac','1','-ar','16000','-b:a','48k',mp3],120000);
+    const cues=await geminiAudio(mp3,apiKeys,lang);
+    for(const c of cues){const st=Math.max(0,Number(c.start)||0),en=Math.max(st+0.2,Number(c.end)||st+2);if(c.km)fileCues.push({start:start+st,end:start+en,text:String(c.km).trim()})}
     fs.rmSync(mp3,{force:true});done++;jobs.set(id,{...jobs.get(id),progress:Math.round(done/total*100),step:'បានបកប្រែ '+done+'/'+total+' កង់'});
    }
-   /* retain upload only while this job runs */
+   fileCues.sort((a,b)=>a.start-b.start);const srtName=name+'_khmer.srt',srtPath=path.join(dir,srtName);saveSrt(fileCues,srtPath);
+   subtitleFiles.push({file:file.originalname,url:'/downloads/'+id+'/'+srtName,cues:fileCues.length});
   }
-  all.sort((a,b)=>a.start-b.start);const srt=path.join(dir,'khmer_subtitles.srt');saveSrt(all,srt);
-  jobs.set(id,{...jobs.get(id),status:'completed',progress:100,step:'បញ្ចប់ការបកប្រែ និងបង្កើត Subtitle SRT',cues:all.length,subtitleUrl:'/downloads/'+id+'/khmer_subtitles.srt',chunks:chunkFiles,note:'បានកាត់ MP4 ជាកង់ៗ និងបង្កើត Khmer SRT។ OCR blur, ការដុតអក្សរខ្មែរចូល MP4, voice dubbing និង lip-sync មិនទាន់មានក្នុង build នេះ។'});
+  jobs.set(id,{...jobs.get(id),status:'completed',progress:100,step:'បញ្ចប់ការកាត់វីដេអូ និងបង្កើត Subtitle SRT',cues:subtitleFiles.reduce((sum,x)=>sum+x.cues,0),subtitleFiles,chunks:chunkFiles,note:'បានកាត់ MP4 ជាកង់ៗ និងបង្កើត Khmer SRT ដាច់ដោយឡែកសម្រាប់វីដេអូនីមួយៗ។ OCR blur, ការដុតអក្សរខ្មែរចូល MP4, voice dubbing និង lip-sync មិនទាន់មានក្នុង build នេះ។'});
   for(const f of req.files)fs.rmSync(f.path,{force:true});
  }catch(e){jobs.set(id,{...jobs.get(id),status:'failed',error:e.message,step:'ការងារបរាជ័យ'});for(const f of req.files)fs.rmSync(f.path,{force:true})}})();
 });
