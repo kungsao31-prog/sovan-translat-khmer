@@ -81,7 +81,11 @@ async function duration(file) {
 async function geminiAudio(mp3, keys, lang) {
   const b64 = fs.readFileSync(mp3).toString('base64');
   const prompt = 'Listen to this audio. Transcribe the spoken dialogue and translate it naturally into Khmer. Return ONLY valid JSON array. Each item: {"start":number,"end":number,"source":"original words","km":"complete Khmer translation"}. Times are seconds relative to this audio clip. Preserve all Khmer Unicode vowel marks and subscripts. Source language: ' + lang + '. If no speech, return [].';
-  const models = (process.env.GEMINI_MODELS || 'gemini-2.5-flash,gemini-2.5-flash-lite').split(',').map(x => x.trim()).filter(Boolean);
+  const models = (process.env.GEMINI_MODELS || 'gemini-3.5-flash-lite,gemini-2.5-flash')
+  .split(',')
+  .map(x => x.trim())
+  .filter(Boolean);
+  
   let lastError;
   for (const model of models) {
     for (const key of keys) {
