@@ -31,6 +31,9 @@ app.use(express.static(PUBLIC));
 app.use('/downloads', express.static(OUT));
 
 const CHUNK = Math.max(20, Math.min(60, Number(process.env.CHUNK_SECONDS || 45)));
+const KHMER_FONT_PATH = process.env.KHMER_FONT_PATH || '/usr/share/fonts/truetype/noto/NotoSansKhmer-Bold.ttf';
+const KHMER_FONT_NAME = process.env.KHMER_FONT_NAME || 'Noto Sans Khmer';
+
 const upload = multer({
   dest: WORK,
   limits: {
@@ -125,19 +128,63 @@ function saveSrt(cues, file) {
   fs.writeFileSync(file, '\uFEFF' + cues.map((c, i) => (i + 1) + '\n' + srtTime(c.start) + ' --> ' + srtTime(c.end) + '\n' + c.text + '\n').join('\n'), 'utf8');
 }
 
-function escapeSubtitlesPath(p) {
+function escapeFilterPath(p) {
   return String(p).replace(/\\/g, '/').replace(/:/g, '\\:').replace(/'/g, "\\'");
 }
 
-async function burnSubtitlesToMp4(inputMp4, srtFile, outputMp4, fontName = 'Noto Sans Khmer') {
-  const subPath = escapeSubtitlesPath(srtFile);
-  const style = `FontName=${fontName},FontSize=20,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=1,Outline=2,Shadow=1,Alignment=2,MarginV=28`;
+function escapeDrawtext(t) {
+  return String(t || '')
+    .replace(/\\/g, '\\\\')
+    .replace(/:/g, '\\:')
+    .replace(/'/g, "\\'")
+    .replace(/\[/g, '\\[')
+    .replace(/\]/g, '\\]')
+    .replace(/\r?\n/g, ' ')
+    .trim();
+}
+
+async function burnSubtitlesToMp4(inputMp4, srtFile, outputMp4, options = {}) {
+  const fontName = options.fontName || KHMER_FONT_NAME;
+  const titleText = escapeDrawtext(options.title || '');
+  const enableBlur = options.enableBlur !== false;
+  const blurYRatio = Math.max(0.5, Math.min(0.92, Number(options.blurYRatio ?? 0.78)));
+  const blurHRatio = Math.max(0.06, Math.min(0.35, Number(options.blurHRatio ?? 0.16)));
+  const blurSigma = Math.max(4, Math.min(40, Number(options.blurSigma ?? 18)));
+
+  const subPath = escapeFilterPath(srtFile);
+  const fontPath = escapeFilterPath(KHMER_FONT_PATH);
+  const style = `FontName=${fontName},FontSize=20,PrimaryColour=&H0000FFFF,OutlineColour=&H00000000,BorderStyle=1,Outline=2,Shadow=1,Alignment=2,MarginV=30`;
+
+  const chain = [];
+  if (enableBlur) {
+    chain.push(
+      `[0:v]crop=iw:ih*${blurHRatio}:0:ih*${blurYRatio},gblur=sigma=${blurSigma}[blurbar]`,
+      `[0:v][blurbar]overlay=0:H*${blurYRatio}[v_blur]`
+    );
+  } else {
+    chain.push(`[0:v]null[v_blur]`);
+  }
+
+  if (titleText) {
+    const fontArg = fs.existsSync(KHMER_FONT_PATH) ? `fontfile='${fontPath}':` : `font='${fontName}':`;
+    chain.push(
+      `[v_blur]drawbox=x=0:y=0:w=iw:h=56:color=black@0.75:t=fill,` +
+      `drawtext=${fontArg}text='${titleText}':fontcolor=white:fontsize=24:x=(w-text_w)/2:y=14[v_titled]`
+    );
+  } else {
+    chain.push(`[v_blur]null[v_titled]`);
+  }
+
+  chain.push(`[v_titled]subtitles='${subPath}':force_style='${style}'[vout]`);
+
   await run(
     ffmpeg,
     [
       '-y',
       '-i', inputMp4,
-      '-vf', `subtitles='${subPath}':force_style='${style}'`,
+      '-filter_complex', chain.join(';'),
+      '-map', '[vout]',
+      '-map', '0:a?',
       '-c:v', 'libx264',
       '-preset', 'veryfast',
       '-crf', '23',
@@ -177,7 +224,7 @@ app.get('/api/health', (_q, res) =>
       chunkMp4Downloads: true,
       geminiAudioToKhmer: true,
       srtExport: true,
-      ocrBlur: false,
+      ocrBlur: true,
       burnedInKhmerSubtitles: true,
       ttsDubbing: true,
       lipSync: false,
@@ -204,11 +251,19 @@ app.post('/api/burn-srt', mediaUpload.fields([{ name: 'video', maxCount: 1 }, { 
   const jobId = 'burn_' + Date.now() + '_' + crypto.randomBytes(3).toString('hex');
   const outDir = path.join(OUT, jobId);
   fs.mkdirSync(outDir, { recursive: true });
-  const outName = 'subtitled_' + path.parse(videoFile.originalname).name.replace(/[^\p{L}\p{N}_-]/gu, '_') + '.mp4';
+  const baseName = path.parse(videoFile.originalname).name.replace(/[^\p{L}\p{N}_-]/gu, '_');
+  const outName = 'khmer_' + baseName + '.mp4';
   const outPath = path.join(outDir, outName);
   try {
-    await burnSubtitlesToMp4(videoFile.path, srtFile.path, outPath, String(req.body?.fontName || 'Noto Sans Khmer'));
-    res.json({ ok: true, id: jobId, url: '/downloads/' + jobId + '/' + outName });
+    await burnSubtitlesToMp4(videoFile.path, srtFile.path, outPath, {
+      fontName: String(req.body?.fontName || KHMER_FONT_NAME),
+      title: String(req.body?.title || baseName.replace(/_/g, ' ')),
+      enableBlur: req.body?.enableBlur !== 'false' && req.body?.enableBlur !== false,
+      blurYRatio: req.body?.blurYRatio,
+      blurHRatio: req.body?.blurHRatio,
+      blurSigma: req.body?.blurSigma
+    });
+    res.json({ ok: true, id: jobId, fileName: outName, url: '/downloads/' + jobId + '/' + outName });
   } catch (e) {
     res.status(500).json({ error: e.message });
   } finally {
@@ -291,7 +346,7 @@ app.post('/api/video/process', upload.array('videos', Number(process.env.MAX_FIL
         cues: subtitleFiles.reduce((sum, x) => sum + x.cues, 0),
         subtitleFiles,
         chunks: chunkFiles,
-        note: 'បានកាត់ MP4 ជាកង់ៗ បង្កើត Khmer SRT និងបើកមុខងារដុត Subtitle / TTS រួចរាល់។'
+        note: 'បានកាត់ MP4 ជាកង់ៗ បង្កើត Khmer SRT និងបើកមុខងារដុតចំណងជើង/ព្រិល/SRT និង TTS រួចរាល់។'
       });
       for (const f of req.files) fs.rmSync(f.path, { force: true });
     } catch (e) {
@@ -302,4 +357,4 @@ app.post('/api/video/process', upload.array('videos', Number(process.env.MAX_FIL
 });
 
 app.listen(PORT, '0.0.0.0', () => console.log('Sovan Translate Khmer API listening on ' + PORT));
-   
+                                                                                         
