@@ -166,6 +166,26 @@ html,body{overflow-x:hidden!important;max-width:100vw!important}
  #preview.preview{width:162px!important;min-width:162px!important;max-width:162px!important;height:288px!important;min-height:288px!important;max-height:288px!important;flex-basis:288px!important}
 }
 
+
+/* Android phone WebView: fixed compact portrait preview, never use desktop layout */
+html,body{width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important}
+body{padding:5px!important}
+.app{width:100%!important;max-width:430px!important;min-width:0!important;margin:0 auto!important}
+.layout{display:flex!important;flex-direction:column!important;width:100%!important;min-width:0!important;gap:7px!important}
+.tools{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;width:100%!important;min-width:0!important;gap:4px!important;padding:5px!important}
+.tool{min-width:0!important;min-height:42px!important;font-size:10px!important;padding:3px!important}
+.workspace{width:100%!important;min-width:0!important;padding:6px!important}
+.preview-wrap{display:flex!important;flex-direction:column!important;align-items:center!important;width:100%!important;min-width:0!important;gap:7px!important}
+.preview-wrap>div{width:100%!important;min-width:0!important}
+#preview.preview{display:block!important;position:relative!important;box-sizing:border-box!important;width:180px!important;min-width:180px!important;max-width:180px!important;height:320px!important;min-height:320px!important;max-height:320px!important;aspect-ratio:9/16!important;flex:0 0 320px!important;margin:6px auto!important;overflow:hidden!important}
+#preview>video#video{display:block!important;position:absolute!important;inset:0!important;width:100%!important;min-width:0!important;max-width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;object-fit:contain!important;background:#000!important}
+#preview>video#video[hidden]{display:none!important}
+.preview-controls{display:flex!important;flex-wrap:wrap!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;gap:4px!important;padding:6px!important}
+.preview-controls button{padding:7px!important;font-size:11px!important}
+.preview-controls input[type=range]{flex:1 1 55px!important;min-width:40px!important}
+.side{display:flex!important;flex-direction:column!important;width:100%!important;min-width:0!important}
+@media(max-width:380px){#preview.preview{width:162px!important;min-width:162px!important;max-width:162px!important;height:288px!important;min-height:288px!important;max-height:288px!important;flex-basis:288px!important}}
+
 </style>
 </head>
 <body><main class="app">
@@ -175,7 +195,7 @@ html,body{overflow-x:hidden!important;max-width:100vw!important}
 <section class="workspace">
 <div class="toolbar"><button class="active" data-tool="blur">◉ Blur</button><button data-tool="text">✎ Text</button><button data-tool="subtitle">▤ Sub</button><button data-tool="media">▣ Media</button><button data-tool="save">⬇ Save</button></div>
 <div class="preview-wrap">
-<div><div class="preview" id="preview"><div class="placeholder" id="emptyPreview">🎬<br><b>បញ្ចូលវីដេអូ ដើម្បីមើលជាមុន</b><br><small>ជ្រើសរើសវីដេអូច្រើនបាន</small></div><video id="video" controls playsinline hidden></video><div class="overlay-title" id="titleOverlay"></div><div class="preview-blur" id="blurRegion"></div><img id="logoOverlay" class="overlay-logo" hidden><div class="overlay-kh" id="subtitleOverlay"></div></div>
+<div><div class="preview" id="preview"><div class="placeholder" id="emptyPreview">🎬<br><b>បញ្ចូលវីដេអូ ដើម្បីមើលជាមុន</b><br><small>ជ្រើសរើសវីដេអូច្រើនបាន</small></div><video id="video" controls controlslist="nofullscreen" disablepictureinpicture playsinline webkit-playsinline hidden></video><div class="overlay-title" id="titleOverlay"></div><div class="preview-blur" id="blurRegion"></div><img id="logoOverlay" class="overlay-logo" hidden><div class="overlay-kh" id="subtitleOverlay"></div></div>
 <div class="preview-controls"><button type="button" id="prev5">↶ 5s</button><button type="button" id="playPause">▶ Play</button><button type="button" id="next5">5s ↷</button><span class="small" id="playTime">00:00</span><input id="seekBar" type="range" min="0" max="100" value="0"><select id="playSpeed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
 <div class="timeline card"><div class="label">កង់វីដេអូ · CHUNKS</div><div class="segments" id="segments"><span class="small">មិនទាន់មានវីដេអូ</span></div><div class="small" id="timeLabel">00:00 / 00:00</div></div></div>
 <aside class="side">
