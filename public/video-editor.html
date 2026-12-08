@@ -54,6 +54,40 @@
 .preview-wrap .preview,#preview{display:flex!important;position:relative!important;box-sizing:border-box!important;width:min(100%,220px)!important;max-width:220px!important;min-width:0!important;min-height:0!important;height:auto!important;aspect-ratio:9/16!important;margin:0 auto!important;flex:none!important;overflow:hidden!important}
 .preview-wrap .preview video,#preview video{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-height:none!important;object-fit:contain!important;background:#000!important}
 @media(min-width:761px){.preview-wrap .preview,#preview{width:min(100%,260px)!important;max-width:260px!important}}
+
+/* Mobile-first phone layout: no desktop sidebar or wide workspace */
+@media(max-width:760px){
+ html,body{width:100%;max-width:100%;overflow-x:hidden}
+ body{padding:7px}
+ .app{width:100%;max-width:none;margin:0}
+ .head{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px;border-radius:14px}
+ .head nav{justify-content:space-between!important}
+ .layout{display:flex;flex-direction:column;gap:8px;width:100%}
+ .tools{display:flex;flex-direction:row;align-items:center;justify-content:space-around;gap:5px;width:100%;padding:7px;border-radius:14px}
+ .tools .tool{flex:1;min-width:0;min-height:42px;padding:5px 2px}
+ .tools .small{display:none}
+ .workspace{width:100%;min-width:0;padding:8px;border-radius:16px}
+ .toolbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+ .toolbar button{min-width:0;padding:8px 2px;font-size:11px}
+ .preview-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+ .preview-wrap>div{width:100%;min-width:0}
+ .preview-wrap .preview,#preview{
+   display:flex!important;position:relative!important;box-sizing:border-box!important;
+   width:min(68vw,240px)!important;max-width:240px!important;min-width:0!important;
+   height:auto!important;min-height:0!important;aspect-ratio:9/16!important;
+   margin:0 auto!important;overflow:hidden!important;flex:none!important
+ }
+ .preview-wrap .preview video,#preview video{
+   position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+   max-height:none!important;object-fit:contain!important;background:#000!important
+ }
+ .preview-controls{width:100%;gap:5px;padding:7px}
+ .preview-controls button{padding:7px 8px}
+ .preview-controls input[type=range]{min-width:40px}
+ .timeline,.card{width:100%;min-width:0}
+ .edit-options{grid-template-columns:minmax(0,1fr)}
+}
+
 </style>
 </head>
 <body><main class="app">
