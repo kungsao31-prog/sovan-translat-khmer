@@ -128,7 +128,8 @@ document.getElementById('processBtn').onclick=async()=>{
    document.getElementById('progressText').textContent=(st.step||st.status)+' · '+(st.progress||0)+'%';
    if(st.status==='completed'){
     const chunkLinks=(st.chunks||[]).map(c=>'<div class="queue-item"><span>'+escapeHtml(c.file)+' · '+escapeHtml(c.name)+' · '+fmt(c.start)+'–'+fmt(c.end)+'</span><a style="color:#42e6df" href="'+c.url+'" download>ទាញយក MP4</a></div>').join('');
-    document.getElementById('progressText').innerHTML='រួចរាល់ · '+st.cues+' ប្រយោគ · <a style="color:#42e6df" href="'+st.subtitleUrl+'" download>ទាញយក Khmer SRT</a><br>'+escapeHtml(st.note||'');
+    const srtLinks=(st.subtitleFiles||[]).map(x=>'<div class="queue-item"><span>📝 '+escapeHtml(x.file)+' · '+x.cues+' ប្រយោគ</span><a style="color:#42e6df" href="'+x.url+'" download>ទាញយក SRT</a></div>').join('');
+    document.getElementById('progressText').innerHTML='រួចរាល់ · '+st.cues+' ប្រយោគ<br>'+srtLinks+escapeHtml(st.note||'');
     const result=document.createElement('div');result.className='card';result.innerHTML='<div class="label">⬇️ ទាញយកវីដេអូដែលបានកាត់</div>'+(chunkLinks||'<div class="small">មិនមានឯកសារកង់វីដេអូ</div>');
     document.querySelector('.timeline.card').appendChild(result);
     btn.disabled=false;btn.textContent='▶ ចាប់ផ្ដើមបកប្រែអូតូ';return;
