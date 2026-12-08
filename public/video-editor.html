@@ -96,7 +96,7 @@ document.getElementById('processBtn').onclick=async()=>{
  const btn=document.getElementById('processBtn');btn.disabled=true;btn.textContent='កំពុងបញ្ជូន...';
  document.getElementById('progressFill').style.width='2%';
  const fd=new FormData();files.forEach(f=>fd.append('videos',f.file,f.name));
- fd.append('apiKeys',JSON.stringify(keyText.split(/\\n|,|;/).map(x=>x.trim()).filter(Boolean)));
+ fd.append('apiKeys',JSON.stringify(keyText.split(/\\r?\\n|,|;/).map(x=>x.trim()).filter(Boolean)));
  fd.append('sourceLang',document.getElementById('sourceLang').value);
  try{
   const response=await fetch('/api/video/process',{method:'POST',body:fd});
