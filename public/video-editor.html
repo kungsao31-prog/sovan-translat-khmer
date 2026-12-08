@@ -23,7 +23,7 @@
 <div><div class="preview" id="preview"><div class="placeholder" id="emptyPreview">🎬<br><b>បញ្ចូលវីដេអូ ដើម្បីមើលជាមុន</b><br><small>ជ្រើសរើសវីដេអូច្រើនបាន</small></div><video id="video" controls playsinline hidden></video><div class="overlay-title" id="titleOverlay"></div><img id="logoOverlay" class="overlay-logo" hidden><div class="overlay-kh" id="subtitleOverlay"></div></div>
 <div class="timeline card"><div class="label">កង់វីដេអូ · CHUNKS</div><div class="segments" id="segments"><span class="small">មិនទាន់មានវីដេអូ</span></div><div class="small" id="timeLabel">00:00 / 00:00</div></div></div>
 <aside class="side">
-<div class="card"><div class="label">📁 បញ្ចូលវីដេអូ</div><label class="filepick" for="videos">＋ ជ្រើសវីដេអូច្រើន</label><input id="videos" type="file" accept="video/*" multiple hidden><div class="small" id="fileInfo">ជ្រើសរើសឯកសារ MP4 / MOV / WebM</div><div class="small">កាត់ជាកង់ៗ 45 វិនាទី សម្រាប់រៀបចំដំណើរការ។ ឯកសារដើមមិនត្រូវបានផ្លាស់ប្ដូរ។</div></div>
+<div class="card"><div class="label">📁 បញ្ចូលវីដេអូ</div><label class="filepick" for="videos">＋ ជ្រើសវីដេអូច្រើន</label><input id="videos" type="file" accept="video/*" multiple hidden><div class="small" id="fileInfo">ជ្រើសរើសឯកសារ MP4 / MOV / WebM</div><div class="small">កាត់ជាកង់ៗ 45 វិនាទី។ បន្ទាប់ពីបកប្រែចប់ អាចទាញយកកង់ MP4 នីមួយៗ និង SRT ចូលទូរសព្ទបាន។</div></div>
 <div class="card"><div class="label">🖼️ ដាក់រូប Cover / Poster រឿង</div>
 <label class="filepick" for="coverInput">＋ ជ្រើសរើសរូប Cover</label>
 <input id="coverInput" type="file" accept="image/*" hidden>
@@ -86,7 +86,13 @@ document.getElementById('processBtn').onclick=async()=>{
   const poll=async()=>{const sres=await fetch(data.statusUrl);const st=await sres.json();
    document.getElementById('progressFill').style.width=(st.progress||0)+'%';
    document.getElementById('progressText').textContent=(st.step||st.status)+' · '+(st.progress||0)+'%';
-   if(st.status==='completed'){document.getElementById('progressText').innerHTML='រួចរាល់ · '+st.cues+' ប្រយោគ · <a style="color:#42e6df" href="'+st.subtitleUrl+'" download>ទាញយក Khmer SRT</a><br>'+escapeHtml(st.note||'');btn.disabled=false;btn.textContent='▶ ចាប់ផ្ដើមបកប្រែអូតូ';return;}
+   if(st.status==='completed'){
+    const chunkLinks=(st.chunks||[]).map(c=>'<div class="queue-item"><span>'+escapeHtml(c.file)+' · '+escapeHtml(c.name)+' · '+fmt(c.start)+'–'+fmt(c.end)+'</span><a style="color:#42e6df" href="'+c.url+'" download>ទាញយក MP4</a></div>').join('');
+    document.getElementById('progressText').innerHTML='រួចរាល់ · '+st.cues+' ប្រយោគ · <a style="color:#42e6df" href="'+st.subtitleUrl+'" download>ទាញយក Khmer SRT</a><br>'+escapeHtml(st.note||'');
+    const result=document.createElement('div');result.className='card';result.innerHTML='<div class="label">⬇️ ទាញយកវីដេអូដែលបានកាត់</div>'+(chunkLinks||'<div class="small">មិនមានឯកសារកង់វីដេអូ</div>');
+    document.querySelector('.timeline.card').appendChild(result);
+    btn.disabled=false;btn.textContent='▶ ចាប់ផ្ដើមបកប្រែអូតូ';return;
+   }
    if(st.status==='failed'){document.getElementById('progressText').textContent='បរាជ័យ៖ '+st.error;btn.disabled=false;btn.textContent='▶ សាកល្បងម្ដងទៀត';return;}
    setTimeout(poll,2500);
   };poll();
