@@ -72,7 +72,8 @@ app.post('/api/video/process',upload.array('videos',Number(process.env.MAX_FILES
    /* retain upload only while this job runs */
   }
   all.sort((a,b)=>a.start-b.start);const srt=path.join(dir,'khmer_subtitles.srt');saveSrt(all,srt);
-  jobs.set(id,{...jobs.get(id),status:'completed',progress:100,step:'បញ្ចប់ការបកប្រែ និងបង្កើត Subtitle SRT',cues:all.length,subtitleUrl:'/downloads/'+id+'/khmer_subtitles.srt',chunks:chunkFiles,note:'លទ្ធផលនេះជាអក្សរខ្មែរ SRT ប៉ុណ្ណោះ។ OCR blur, voice dubbing, MP4 export និង lip-sync មិនទាន់មាននៅក្នុង build នេះ។'});
+  jobs.set(id,{...jobs.get(id),status:'completed',progress:100,step:'បញ្ចប់ការបកប្រែ និងបង្កើត Subtitle SRT',cues:all.length,subtitleUrl:'/downloads/'+id+'/khmer_subtitles.srt',chunks:chunkFiles,note:'បានកាត់ MP4 ជាកង់ៗ និងបង្កើត Khmer SRT។ OCR blur, ការដុតអក្សរខ្មែរចូល MP4, voice dubbing និង lip-sync មិនទាន់មានក្នុង build នេះ។'});
+  for(const f of req.files)fs.rmSync(f.path,{force:true});
  }catch(e){jobs.set(id,{...jobs.get(id),status:'failed',error:e.message,step:'ការងារបរាជ័យ'});for(const f of req.files)fs.rmSync(f.path,{force:true})}})();
 });
 app.listen(PORT,'0.0.0.0',()=>console.log('Sovan Translate Khmer API listening on '+PORT));
