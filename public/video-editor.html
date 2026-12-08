@@ -6,14 +6,14 @@
   <title>Sovan Translate Khmer — អូតូ រ៉ាប់ AOTO RAN</title>
   <style>
     :root {
-      --bg: #080c18;
-      --panel: #10172a;
-      --panel-2: #17213b;
-      --border: #253558;
-      --neon-cyan: #22d3ee;
-      --neon-green: #22c55e;
-      --neon-purple: #a855f7;
-      --neon-blue: #3b82f6;
+      --bg: #070b16;
+      --panel: #10182b;
+      --panel-2: #17223b;
+      --border: #253659;
+      --cyan: #22d3ee;
+      --green: #22c55e;
+      --purple: #a855f7;
+      --blue: #3b82f6;
       --text: #f8fafc;
       --muted: #94a3b8;
       --gold: #fde047;
@@ -32,9 +32,9 @@
       font-family: system-ui, -apple-system, "Noto Sans Khmer", sans-serif;
     }
 
-    .studio-app {
+    .app-wrap {
       width: 100%;
-      max-width: 430px;
+      max-width: 420px;
       margin: 0 auto;
       padding: 8px 10px 76px;
       display: flex;
@@ -42,7 +42,7 @@
       gap: 10px;
     }
 
-    .top-header {
+    .head-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -53,30 +53,12 @@
       border: 1px solid rgba(34,211,238,0.45);
     }
 
-    .brand-box {
-      min-width: 0;
-    }
+    .head-title { font-size: 13px; font-weight: 800; }
+    .head-sub { font-size: 10px; color: var(--cyan); }
 
-    .brand-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: #fff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .brand-sub {
-      font-size: 10px;
-      color: var(--neon-cyan);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .btn-neon {
-      border: 1px solid var(--neon-cyan);
-      background: rgba(34, 211, 238, 0.16);
+    .btn-pick {
+      border: 1px solid var(--cyan);
+      background: rgba(34,211,238,0.16);
       color: #fff;
       border-radius: 10px;
       padding: 7px 10px;
@@ -86,9 +68,9 @@
       white-space: nowrap;
     }
 
-    .btn-run {
+    .btn-go {
       width: 100%;
-      border: 1px solid var(--neon-green);
+      border: 1px solid var(--green);
       background: linear-gradient(90deg, #16a34a, #0ea5e9);
       color: #fff;
       border-radius: 11px;
@@ -98,13 +80,9 @@
       cursor: pointer;
     }
 
-    .btn-run:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    .btn-go:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* ប្លង់ Studio ដូចរូបភាព៖ ជួរបញ្ឈរឆ្វេង + ផ្ទាំងវីដេអូ 9:16 ស្តាំ */
-    .deck-card {
+    .studio-panel {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 18px;
@@ -123,37 +101,35 @@
       font-size: 12px;
       font-weight: 700;
       text-align: center;
-      color: #fff;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .deck-body {
+    .studio-grid {
       display: grid;
-      grid-template-columns: 42px 1fr;
+      grid-template-columns: 40px 1fr;
       gap: 8px;
       align-items: start;
     }
 
-    .left-rail {
+    .left-col {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 6px;
       max-height: 310px;
       overflow-y: auto;
-      padding-bottom: 4px;
     }
 
-    .rail-icon {
+    .tool-sq {
       width: 34px;
       height: 34px;
       border-radius: 11px;
       border: 1px solid rgba(34,211,238,0.45);
       background: #0c1324;
       color: #e2e8f0;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -162,11 +138,11 @@
       flex-shrink: 0;
     }
 
-    .ep-pill {
+    .num-sq {
       width: 32px;
       height: 32px;
       border-radius: 10px;
-      border: 1.5px solid var(--neon-green);
+      border: 1.5px solid var(--green);
       background: #0b1726;
       color: #dcfce7;
       font-size: 12px;
@@ -178,28 +154,28 @@
       flex-shrink: 0;
     }
 
-    .ep-pill.active {
-      border-color: var(--neon-cyan);
-      background: rgba(34, 211, 238, 0.25);
+    .num-sq.active {
+      border-color: var(--cyan);
+      background: rgba(34,211,238,0.25);
       color: #fff;
-      box-shadow: 0 0 8px rgba(34, 211, 238, 0.5);
+      box-shadow: 0 0 8px rgba(34,211,238,0.5);
     }
 
-    .center-stage {
+    .center-col {
       display: flex;
       flex-direction: column;
       gap: 6px;
       min-width: 0;
     }
 
-    .top-chips {
+    .chip-row {
       display: flex;
       gap: 5px;
       overflow-x: auto;
       padding-bottom: 2px;
     }
 
-    .chip {
+    .st-chip {
       border-radius: 8px;
       padding: 4px 7px;
       font-size: 10px;
@@ -211,28 +187,28 @@
       white-space: nowrap;
     }
 
-    .chip.blur { border-color: var(--neon-purple); color: #e9d5ff; }
-    .chip.text { border-color: var(--neon-blue); color: #bfdbfe; }
-    .chip.sub  { border-color: var(--neon-green); background: rgba(34,197,94,0.2); color: #bbf7d0; }
-    .chip.med  { border-color: var(--neon-cyan); color: #a5f3fc; }
-    .chip.scr  { border-color: #10b981; color: #6ee7b7; }
+    .c-blur { border-color: var(--purple); color: #e9d5ff; }
+    .c-text { border-color: var(--blue); color: #bfdbfe; }
+    .c-sub  { border-color: var(--green); background: rgba(34,197,94,0.2); color: #bbf7d0; }
+    .c-med  { border-color: var(--cyan); color: #a5f3fc; }
+    .c-scr  { border-color: #10b981; color: #6ee7b7; }
 
-    .phone-frame {
+    .vid-box {
       position: relative;
       width: 100%;
-      max-width: 215px;
+      max-width: 210px;
       max-height: 235px;
       aspect-ratio: 9 / 14;
       margin: 0 auto;
       border-radius: 16px;
-      border: 2px solid var(--neon-cyan);
-      box-shadow: 0 0 14px rgba(34, 211, 238, 0.25);
+      border: 2px solid var(--cyan);
+      box-shadow: 0 0 14px rgba(34,211,238,0.25);
       background: #050811;
       overflow: hidden;
       touch-action: none;
     }
 
-    .phone-frame video {
+    .vid-box video {
       width: 100%;
       height: 100%;
       max-height: 235px;
@@ -240,7 +216,7 @@
       display: block;
     }
 
-    .blur-box {
+    .blur-drag {
       position: absolute;
       left: 6%;
       top: 72%;
@@ -248,7 +224,7 @@
       height: 17%;
       backdrop-filter: blur(11px);
       -webkit-backdrop-filter: blur(11px);
-      background: rgba(34, 211, 238, 0.14);
+      background: rgba(34,211,238,0.14);
       border: 1px dashed var(--gold);
       border-radius: 6px;
       z-index: 4;
@@ -256,7 +232,7 @@
       touch-action: none;
     }
 
-    .blur-resize {
+    .blur-handle {
       position: absolute;
       right: -4px;
       bottom: -4px;
@@ -274,7 +250,7 @@
       touch-action: none;
     }
 
-    .km-sub {
+    .km-line {
       position: absolute;
       left: 4%;
       right: 4%;
@@ -288,7 +264,7 @@
       pointer-events: none;
     }
 
-    .mini-controls {
+    .transport {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -300,25 +276,25 @@
       font-size: 10px;
     }
 
-    .play-circle {
+    .play-btn {
       width: 26px;
       height: 26px;
       border-radius: 50%;
       border: none;
-      background: var(--neon-blue);
+      background: var(--blue);
       color: #fff;
       font-size: 11px;
       font-weight: 800;
       cursor: pointer;
     }
 
-    .grid-2 {
+    .two-col {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 7px;
     }
 
-    .lbl {
+    .meta-lbl {
       font-size: 10px;
       color: var(--muted);
       display: flex;
@@ -327,7 +303,6 @@
     }
 
     input[type="password"],
-    input[type="text"],
     select {
       width: 100%;
       background: var(--panel-2);
@@ -340,10 +315,10 @@
 
     input[type="range"] {
       width: 100%;
-      accent-color: var(--neon-cyan);
+      accent-color: var(--cyan);
     }
 
-    .status-box {
+    .status-msg {
       padding: 7px 9px;
       border-radius: 9px;
       background: #0b1222;
@@ -358,11 +333,11 @@
       display: flex;
       flex-direction: column;
       gap: 5px;
-      max-height: 170px;
+      max-height: 165px;
       overflow-y: auto;
     }
 
-    .q-row {
+    .q-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -374,7 +349,7 @@
       font-size: 11px;
     }
 
-    .q-name {
+    .q-title {
       flex: 1;
       min-width: 0;
       white-space: nowrap;
@@ -382,7 +357,7 @@
       text-overflow: ellipsis;
     }
 
-    .bottom-nav {
+    .nav-bar {
       position: fixed;
       left: 0;
       right: 0;
@@ -393,16 +368,15 @@
       padding: 6px 10px;
     }
 
-    .bottom-nav-inner {
-      max-width: 430px;
+    .nav-inner {
+      max-width: 420px;
       margin: 0 auto;
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 5px;
-      align-items: center;
     }
 
-    .nav-btn {
+    .nav-item {
       border: none;
       border-radius: 12px;
       padding: 7px 4px;
@@ -413,7 +387,7 @@
       cursor: pointer;
     }
 
-    .nav-btn.dubbed-active {
+    .nav-item.dubbed-on {
       background: linear-gradient(90deg, #6366f1, #22d3ee);
       color: #06101d;
       font-weight: 800;
@@ -421,70 +395,69 @@
   </style>
 </head>
 <body>
-  <div class="studio-app">
-    <!-- ផ្នែកទី ១៖ SOVAN TRANSLATE KHMER -->
-    <div class="top-header">
-      <div class="brand-box">
-        <div class="brand-title">Sovan Translate Khmer</div>
-        <div class="brand-sub">9:16 Studio · កាត់អូតូ ១–៦០s · ទាញយក MP4</div>
+  <div class="app-wrap">
+    <div class="head-bar">
+      <div>
+        <div class="head-title">Sovan Translate Khmer · អូតូ រ៉ាប់</div>
+        <div class="head-sub">9:16 Studio · កាត់អូតូ ១–៦០s · ទាញយក MP4</div>
       </div>
-      <label class="btn-neon" for="svInput">+ ជ្រើសវីដេអូ</label>
-      <input id="svInput" type="file" accept="video/*" multiple hidden />
+      <label class="btn-pick" for="svFile">+ ជ្រើសវីដេអូ</label>
+      <input id="svFile" type="file" accept="video/*" multiple hidden />
     </div>
 
-    <div id="svSection" class="deck-card">
+    <div id="svCard" class="studio-panel">
       <div id="svTitle" class="auto-title">ចំណងជើងស្វ័យប្រវត្តិវីដេអូ</div>
-      <div class="deck-body">
-        <div id="svRail" class="left-rail">
-          <div class="rail-icon" title="Gemini AI">✦</div>
-          <div class="rail-icon" title="បកប្រែ">文</div>
-          <div class="rail-icon" title="កាត់កង់">✂</div>
-          <div class="ep-pill active">1</div>
-          <div class="ep-pill">2</div>
-          <div class="ep-pill">3</div>
-          <div class="ep-pill">4</div>
+      <div class="studio-grid">
+        <div id="svRail" class="left-col">
+          <div class="tool-sq">✦</div>
+          <div class="tool-sq">文</div>
+          <div class="tool-sq">✂</div>
+          <div class="num-sq active">1</div>
+          <div class="num-sq">2</div>
+          <div class="num-sq">3</div>
+          <div class="num-sq">4</div>
         </div>
 
-        <div class="center-stage">
-          <div class="top-chips">
-            <button type="button" class="chip blur" onclick="presetBlur('sv','mid')">Blur</button>
-            <button type="button" class="chip text" onclick="presetBlur('sv','top')">Text</button>
-            <button type="button" class="chip sub" onclick="presetBlur('sv','bottom')">Sub</button>
-            <button type="button" class="chip med">Med</button>
-            <button type="button" class="chip scr">Scr</button>
+        <div class="center-col">
+          <div class="chip-row">
+            <button type="button" class="st-chip c-blur" onclick="setBlurPos('sv','mid')">Blur</button>
+            <button type="button" class="st-chip c-text" onclick="setBlurPos('sv','top')">Text</button>
+            <button type="button" class="st-chip c-sub" onclick="setBlurPos('sv','bottom')">Sub</button>
+            <button type="button" class="st-chip c-med">Med</button>
+            <button type="button" class="st-chip c-scr">Scr</button>
           </div>
 
-          <div id="svBox" class="phone-frame">
-            <video id="svVideo" playsinline></video>
-            <div id="svBlur" class="blur-box" title="អូសដើម្បីរំកិល">
-              <div id="svResize" class="blur-resize">⤡</div>
+          <div id="svStage" class="vid-box">
+            <video id="svVid" playsinline></video>
+            <div id="svBlur" class="blur-drag" title="អូសដើម្បីរំកិល">
+              <div id="svHandle" class="blur-handle">⤡</div>
             </div>
-            <div id="svKm" class="km-sub"></div>
+            <div id="svKm" class="km-line"></div>
           </div>
 
-          <div class="mini-controls">
-            <span class="chip text" style="padding:3px 6px;">Color</span>
-            <button type="button" class="play-circle" onclick="togglePlay('svVideo', this)">▶</button>
-            <span id="svTime" style="color:var(--muted);">00:00</span>
-            <span class="chip sub" style="padding:3px 6px;">9:16</span>
+          <div class="transport">
+            <span class="st-chip c-text" style="padding:3px 6px;">Color</span>
+            <button type="button" class="play-btn" onclick="playToggle('svVid', this)">▶</button>
+            <span id="svClock" style="color:var(--muted);">00:00</span>
+            <span class="st-chip c-sub" style="padding:3px 6px;">9:16</span>
           </div>
         </div>
       </div>
 
-      <div class="grid-2">
+      <div class="two-col">
         <div>
-          <div class="lbl"><span>កម្រិតព្រិល</span><span id="svBlurVal">11px</span></div>
-          <input id="svBlurRange" type="range" min="0" max="24" value="11" />
+          <div class="meta-lbl"><span>កម្រិតព្រិល</span><span id="svBlurLbl">11px</span></div>
+          <input id="svBlurSlide" type="range" min="0" max="24" value="11" />
         </div>
         <div>
-          <div class="lbl"><span>កាត់អូតូ (១–៦០s)</span><span id="svChunkVal">60s</span></div>
-          <input id="svChunkRange" type="range" min="1" max="60" step="1" value="60" />
+          <div class="meta-lbl"><span>កាត់អូតូ (១–៦០s)</span><span id="svChunkLbl">60s</span></div>
+          <input id="svChunkSlide" type="range" min="1" max="60" step="1" value="60" />
         </div>
       </div>
 
-      <div class="grid-2">
+      <div class="two-col">
         <div>
-          <div class="lbl"><span>ភាសាដើម</span></div>
+          <div class="meta-lbl"><span>ភាសាដើម</span></div>
           <select id="svLang">
             <option value="auto">ស្វ័យប្រវត្តិ (Auto)</option>
             <option value="zh">ចិន (zh)</option>
@@ -492,8 +465,8 @@
           </select>
         </div>
         <div>
-          <div class="lbl"><span>ទម្រង់ទាញយក</span></div>
-          <select id="svMode">
+          <div class="meta-lbl"><span>ទម្រង់ទាញយក</span></div>
+          <select id="svOutType">
             <option value="mp4" selected>ទាញយក MP4</option>
             <option value="srt">ឯកសារ .SRT</option>
           </select>
@@ -501,86 +474,85 @@
       </div>
 
       <div>
-        <div class="lbl"><span>Gemini API Key</span></div>
+        <div class="meta-lbl"><span>Gemini API Key</span></div>
         <input id="svKey" type="password" placeholder="បញ្ចូល Gemini API Key..." />
       </div>
 
-      <button id="svStart" class="btn-run" disabled>⚡ ដំណើរការស្វ័យប្រវត្តិម្តងមួយៗ &amp; ទាញយក MP4</button>
-      <div id="svStatus" class="status-box">ត្រៀមរួចរាល់ — ជ្រើសវីដេអូ រួចអូស/ពង្រីកប្រអប់ព្រិល។</div>
+      <button id="svRun" class="btn-go" disabled>⚡ ដំណើរការស្វ័យប្រវត្តិម្តងមួយៗ &amp; ទាញយក MP4</button>
+      <div id="svStatus" class="status-msg">ត្រៀមរួចរាល់ — ជ្រើសវីដេអូ រួចអូស/ពង្រីកប្រអប់ព្រិល។</div>
 
-      <div class="lbl"><span>ជួរដំណើរការស្វ័យប្រវត្តិ (Queue)</span><span id="svCount">0 ធាតុ</span></div>
+      <div class="meta-lbl"><span>ជួរដំណើរការស្វ័យប្រវត្តិ (Queue)</span><span id="svCnt">0 ធាតុ</span></div>
       <div id="svQueue" class="queue-box"></div>
     </div>
 
-    <!-- ផ្នែកទី ២៖ ⚡ អូតូ រ៉ាប់ — AOTO RAN -->
-    <div class="top-header">
-      <div class="brand-box">
-        <div class="brand-title">⚡ អូតូ រ៉ាប់ — AOTO RAN</div>
-        <div class="brand-sub">កាត់កង់អូតូ · ទម្លាក់ខ្មែរខាងក្រោម · ព្រិលរំកិលបាន</div>
+    <div class="head-bar">
+      <div>
+        <div class="head-title">⚡ អូតូ រ៉ាប់ — AOTO RAN</div>
+        <div class="head-sub">កាត់កង់អូតូ · ទម្លាក់ខ្មែរខាងក្រោម · ព្រិលរំកិលបាន</div>
       </div>
-      <label class="btn-neon" for="ranInput">+ ជ្រើសវីដេអូ</label>
-      <input id="ranInput" type="file" accept="video/*" multiple hidden />
+      <label class="btn-pick" for="ranFile">+ ជ្រើសវីដេអូ</label>
+      <input id="ranFile" type="file" accept="video/*" multiple hidden />
     </div>
 
-    <div id="ranSection" class="deck-card">
+    <div id="ranCard" class="studio-panel">
       <div id="ranTitle" class="auto-title">ចំណងជើងស្វ័យប្រវត្តិ</div>
-      <div class="deck-body">
-        <div id="ranRail" class="left-rail">
-          <div class="rail-icon">✦</div>
-          <div class="rail-icon">✂</div>
-          <div class="ep-pill active">1</div>
-          <div class="ep-pill">2</div>
-          <div class="ep-pill">3</div>
-          <div class="ep-pill">4</div>
+      <div class="studio-grid">
+        <div id="ranRail" class="left-col">
+          <div class="tool-sq">✦</div>
+          <div class="tool-sq">✂</div>
+          <div class="num-sq active">1</div>
+          <div class="num-sq">2</div>
+          <div class="num-sq">3</div>
+          <div class="num-sq">4</div>
         </div>
 
-        <div class="center-stage">
-          <div class="top-chips">
-            <button type="button" class="chip blur" onclick="presetBlur('ran','mid')">Blur</button>
-            <button type="button" class="chip text" onclick="presetBlur('ran','top')">Text</button>
-            <button type="button" class="chip sub" onclick="presetBlur('ran','bottom')">Sub</button>
-            <button type="button" class="chip med">Med</button>
-            <button type="button" class="chip scr">Scr</button>
+        <div class="center-col">
+          <div class="chip-row">
+            <button type="button" class="st-chip c-blur" onclick="setBlurPos('ran','mid')">Blur</button>
+            <button type="button" class="st-chip c-text" onclick="setBlurPos('ran','top')">Text</button>
+            <button type="button" class="st-chip c-sub" onclick="setBlurPos('ran','bottom')">Sub</button>
+            <button type="button" class="st-chip c-med">Med</button>
+            <button type="button" class="st-chip c-scr">Scr</button>
           </div>
 
-          <div id="ranBox" class="phone-frame">
-            <video id="ranVideo" playsinline></video>
-            <div id="ranBlur" class="blur-box" title="អូសដើម្បីរំកិល">
-              <div id="ranResize" class="blur-resize">⤡</div>
+          <div id="ranStage" class="vid-box">
+            <video id="ranVid" playsinline></video>
+            <div id="ranBlur" class="blur-drag" title="អូសដើម្បីរំកិល">
+              <div id="ranHandle" class="blur-handle">⤡</div>
             </div>
-            <div id="ranKm" class="km-sub"></div>
+            <div id="ranKm" class="km-line"></div>
           </div>
 
-          <div class="mini-controls">
-            <span class="chip text" style="padding:3px 6px;">Color</span>
-            <button type="button" class="play-circle" onclick="togglePlay('ranVideo', this)">▶</button>
-            <span id="ranTime" style="color:var(--muted);">00:00</span>
-            <span class="chip sub" style="padding:3px 6px;">9:16</span>
+          <div class="transport">
+            <span class="st-chip c-text" style="padding:3px 6px;">Color</span>
+            <button type="button" class="play-btn" onclick="playToggle('ranVid', this)">▶</button>
+            <span id="ranClock" style="color:var(--muted);">00:00</span>
+            <span class="st-chip c-sub" style="padding:3px 6px;">9:16</span>
           </div>
         </div>
       </div>
 
-      <div class="grid-2">
+      <div class="two-col">
         <div>
-          <div class="lbl"><span>ព្រិលបិទអក្សរដើម</span><span id="ranBlurVal">11px</span></div>
-          <input id="ranBlurRange" type="range" min="0" max="24" value="11" />
+          <div class="meta-lbl"><span>ព្រិលបិទអក្សរដើម</span><span id="ranBlurLbl">11px</span></div>
+          <input id="ranBlurSlide" type="range" min="0" max="24" value="11" />
         </div>
         <div>
-          <div class="lbl"><span>កាត់កង់អូតូ (១–៦០s)</span><span id="ranChunkVal">60s</span></div>
-          <input id="ranChunkRange" type="range" min="1" max="60" step="1" value="60" />
+          <div class="meta-lbl"><span>កាត់កង់អូតូ (១–៦០s)</span><span id="ranChunkLbl">60s</span></div>
+          <input id="ranChunkSlide" type="range" min="1" max="60" step="1" value="60" />
         </div>
       </div>
 
-      <div class="grid-2">
+      <div class="two-col">
         <div>
-          <div class="lbl"><span>របៀបបង្កើត</span></div>
-          <select id="ranMode">
+          <div class="meta-lbl"><span>របៀបបង្កើត</span></div>
+          <select id="ranOutType">
             <option value="mp4" selected>កាត់កង់ + ទម្លាក់ខ្មែរ (.MP4)</option>
             <option value="srt">Transcript + បកប្រែ (.SRT)</option>
           </select>
         </div>
         <div>
-          <div class="lbl"><span>ភាសាដើម</span></div>
+          <div class="meta-lbl"><span>ភាសាដើម</span></div>
           <select id="ranLang">
             <option value="auto">ស្វ័យប្រវត្តិ (Auto)</option>
             <option value="zh">ចិន (zh)</option>
@@ -589,72 +561,53 @@
         </div>
       </div>
 
-      <button id="ranStart" class="btn-run" disabled>▶ រត់អូតូម្តងមួយៗ &amp; ទាញយក</button>
-      <div id="ranStatus" class="status-box">ត្រៀមរួចរាល់សម្រាប់ អូតូ រ៉ាប់ — កាត់កង់ហើយទម្លាក់អក្សរខ្មែរខាងក្រោម។</div>
+      <button id="ranRun" class="btn-go" disabled>▶ រត់អូតូម្តងមួយៗ &amp; ទាញយក</button>
+      <div id="ranStatus" class="status-msg">ត្រៀមរួចរាល់សម្រាប់ អូតូ រ៉ាប់ — កាត់កង់ហើយទម្លាក់អក្សរខ្មែរខាងក្រោម។</div>
 
-      <div class="lbl"><span>កង់វីដេអូ &amp; អក្សរខ្មែរទម្លាក់ខាងក្រោម</span><span id="ranCount">0 ធាតុ</span></div>
+      <div class="meta-lbl"><span>កង់វីដេអូ &amp; អក្សរខ្មែរទម្លាក់ខាងក្រោម</span><span id="ranCnt">0 ធាតុ</span></div>
       <div id="ranQueue" class="queue-box"></div>
     </div>
   </div>
 
-  <!-- BOTTOM NAV ដូចរូបភាព -->
-  <nav class="bottom-nav">
-    <div class="bottom-nav-inner">
-      <button type="button" class="nav-btn" onclick="document.getElementById('svSection').scrollIntoView({behavior:'smooth'})">🏠 Home</button>
-      <button type="button" class="nav-btn dubbed-active" onclick="document.getElementById('ranSection').scrollIntoView({behavior:'smooth'})">〰 Dubbed</button>
-      <button type="button" class="nav-btn" onclick="document.getElementById('svInput').click()">🎬 Media</button>
-      <button type="button" class="nav-btn" onclick="document.getElementById('ranInput').click()">⚡ AOTO</button>
-      <button type="button" class="nav-btn" onclick="document.getElementById('svKey').focus()">🔑 Key</button>
+  <nav class="nav-bar">
+    <div class="nav-inner">
+      <button type="button" class="nav-item" onclick="document.getElementById('svCard').scrollIntoView({behavior:'smooth'})">🏠 Home</button>
+      <button type="button" class="nav-item dubbed-on" onclick="document.getElementById('ranCard').scrollIntoView({behavior:'smooth'})">〰 Dubbed</button>
+      <button type="button" class="nav-item" onclick="document.getElementById('svFile').click()">🎬 Media</button>
+      <button type="button" class="nav-item" onclick="document.getElementById('ranFile').click()">⚡ AOTO</button>
+      <button type="button" class="nav-item" onclick="document.getElementById('svKey').focus()">🔑 Key</button>
     </div>
   </nav>
 
   <script>
     'use strict';
 
-    window.togglePlay = function (vidId, btn) {
-      const v = document.getElementById(vidId);
+    window.playToggle = function (id, btn) {
+      const v = document.getElementById(id);
       if (!v || !v.src) return;
-      if (v.paused) {
-        v.play().catch(() => {});
-        if (btn) btn.textContent = '❚❚';
-      } else {
-        v.pause();
-        if (btn) btn.textContent = '▶';
-      }
+      if (v.paused) { v.play().catch(() => {}); if (btn) btn.textContent = '❚❚'; }
+      else { v.pause(); if (btn) btn.textContent = '▶'; }
     };
 
-    window.presetBlur = function (prefix, pos) {
+    window.setBlurPos = function (prefix, pos) {
       const el = document.getElementById(prefix + 'Blur');
       if (!el) return;
-      el.style.left = '6%';
-      el.style.width = '88%';
-      el.style.height = '17%';
-      if (pos === 'top') el.style.top = '8%';
-      else if (pos === 'mid') el.style.top = '42%';
-      else el.style.top = '72%';
+      el.style.left = '6%'; el.style.width = '88%'; el.style.height = '17%';
+      el.style.top = pos === 'top' ? '8%' : (pos === 'mid' ? '42%' : '72%');
     };
 
-    function bindDragResize(boxEl, blurEl, handleEl) {
+    function enableBlurBox(boxEl, blurEl, handleEl) {
       let mode = null, sx = 0, sy = 0, il = 0, it = 0, iw = 0, ih = 0;
-      const pos = e => {
-        const t = e.touches?.[0] || e;
-        return { x: t.clientX, y: t.clientY };
-      };
+      const pos = e => { const t = e.touches?.[0] || e; return { x: t.clientX, y: t.clientY }; };
       const start = (e, m) => {
         mode = m;
-        const p = pos(e);
-        const br = boxEl.getBoundingClientRect();
-        const er = blurEl.getBoundingClientRect();
-        sx = p.x; sy = p.y;
-        il = er.left - br.left; it = er.top - br.top;
-        iw = er.width; ih = er.height;
+        const p = pos(e), br = boxEl.getBoundingClientRect(), er = blurEl.getBoundingClientRect();
+        sx = p.x; sy = p.y; il = er.left - br.left; it = er.top - br.top; iw = er.width; ih = er.height;
         e.stopPropagation(); e.preventDefault();
       };
       const move = e => {
         if (!mode) return;
-        const p = pos(e);
-        const br = boxEl.getBoundingClientRect();
-        const dx = p.x - sx, dy = p.y - sy;
+        const p = pos(e), br = boxEl.getBoundingClientRect(), dx = p.x - sx, dy = p.y - sy;
         if (mode === 'move') {
           const nl = Math.max(0, Math.min(Math.max(0, br.width - iw), il + dx));
           const nt = Math.max(0, Math.min(Math.max(0, br.height - ih), it + dy));
@@ -673,128 +626,116 @@
       blurEl.addEventListener('touchstart', e => start(e, 'move'), { passive: false });
       handleEl.addEventListener('mousedown', e => start(e, 'resize'));
       handleEl.addEventListener('touchstart', e => start(e, 'resize'), { passive: false });
-            window.addEventListener('mousemove', move, { passive: false });
+      window.addEventListener('mousemove', move, { passive: false });
       window.addEventListener('touchmove', move, { passive: false });
       window.addEventListener('mouseup', end);
       window.addEventListener('touchend', end);
     }
 
-    bindDragResize(document.getElementById('svBox'), document.getElementById('svBlur'), document.getElementById('svResize'));
-    bindDragResize(document.getElementById('ranBox'), document.getElementById('ranBlur'), document.getElementById('ranResize'));
+    enableBlurBox(document.getElementById('svStage'), document.getElementById('svBlur'), document.getElementById('svHandle'));
+    enableBlurBox(document.getElementById('ranStage'), document.getElementById('ranBlur'), document.getElementById('ranHandle'));
 
-    function initDeck(cfg) {
+    function mountDeck(cfg) {
       const inputEl = document.getElementById(cfg.input);
-      const videoEl = document.getElementById(cfg.video);
+      const vidEl = document.getElementById(cfg.vid);
       const titleEl = document.getElementById(cfg.title);
       const blurEl = document.getElementById(cfg.blur);
       const kmEl = document.getElementById(cfg.km);
-      const timeEl = document.getElementById(cfg.time);
+      const clockEl = document.getElementById(cfg.clock);
       const railEl = document.getElementById(cfg.rail);
-      const blurRange = document.getElementById(cfg.blurRange);
-      const blurVal = document.getElementById(cfg.blurVal);
-      const chunkRange = document.getElementById(cfg.chunkRange);
-      const chunkVal = document.getElementById(cfg.chunkVal);
-      const modeEl = document.getElementById(cfg.mode);
+            const blurSlide = document.getElementById(cfg.blurSlide);
+      const blurLbl = document.getElementById(cfg.blurLbl);
+      const chunkSlide = document.getElementById(cfg.chunkSlide);
+      const chunkLbl = document.getElementById(cfg.chunkLbl);
+      const outTypeEl = document.getElementById(cfg.outType);
       const langEl = document.getElementById(cfg.lang);
       const keyEl = cfg.key ? document.getElementById(cfg.key) : null;
-      const startBtn = document.getElementById(cfg.start);
+      const runBtn = document.getElementById(cfg.run);
       const statusEl = document.getElementById(cfg.status);
       const queueEl = document.getElementById(cfg.queue);
-      const countEl = document.getElementById(cfg.count);
+      const cntEl = document.getElementById(cfg.cnt);
 
-      let items = [];
-      let busy = false;
+      let items = [], busy = false;
 
       const syncBlur = () => {
-        const px = Number(blurRange.value) || 0;
-        blurVal.textContent = px + 'px';
+        const px = Number(blurSlide.value) || 0;
+        blurLbl.textContent = px + 'px';
         blurEl.style.display = px > 0 ? 'block' : 'none';
         blurEl.style.backdropFilter = `blur(${px}px)`;
         blurEl.style.webkitBackdropFilter = `blur(${px}px)`;
       };
-      blurRange.addEventListener('input', syncBlur);
-      chunkRange.addEventListener('input', () => { chunkVal.textContent = chunkRange.value + 's'; });
+      blurSlide.addEventListener('input', syncBlur);
+      chunkSlide.addEventListener('input', () => { chunkLbl.textContent = chunkSlide.value + 's'; });
       syncBlur();
 
-      videoEl.addEventListener('timeupdate', () => {
-        const s = Math.floor(videoEl.currentTime || 0);
-        const m = String(Math.floor(s / 60)).padStart(2, '0');
-        const sec = String(s % 60).padStart(2, '0');
-        timeEl.textContent = `${m}:${sec}`;
+      vidEl.addEventListener('timeupdate', () => {
+        const s = Math.floor(vidEl.currentTime || 0);
+        clockEl.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
       });
 
-      const cleanTitle = (n, i) =>
-        String(n || '').replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim() || `ភាគទី ${i + 1}`;
-
+      const cleanTitle = (n, i) => String(n || '').replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim() || `ភាគទី ${i + 1}`;
       const toSec = t => {
         const m = String(t || '').match(/(\d+):(\d+):(\d+)[,.](\d+)/);
         return m ? Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) + Number(m[4]) / 1000 : NaN;
       };
+      const parseSrt = txt => String(txt || '').replace(/^\uFEFF/, '').trim().split(/\r?\n\r?\n+/).map(b => {
+        const lines = b.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+        const tl = lines.find(x => x.includes('-->'));
+        if (!tl) return null;
+        const [a, bT] = tl.split('-->').map(x => x.trim());
+        const st = toSec(a), en = toSec(bT);
+        const text = lines.slice(lines.indexOf(tl) + 1).join('\n').trim();
+        return Number.isFinite(st) && Number.isFinite(en) && text ? { start: st, end: en, text } : null;
+      }).filter(Boolean);
 
-      const parseSrt = txt =>
-        String(txt || '').replace(/^\uFEFF/, '').trim().split(/\r?\n\r?\n+/).map(b => {
-          const lines = b.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
-          const tl = lines.find(x => x.includes('-->'));
-          if (!tl) return null;
-          const [a, bT] = tl.split('-->').map(x => x.trim());
-          const st = toSec(a), en = toSec(bT);
-          const text = lines.slice(lines.indexOf(tl) + 1).join('\n').trim();
-          return Number.isFinite(st) && Number.isFinite(en) && text ? { start: st, end: en, text } : null;
-        }).filter(Boolean);
-
-      const bindCues = cues => {
-        videoEl.removeEventListener('timeupdate', videoEl._cueFn);
-        videoEl._cueFn = () => {
-          const t = videoEl.currentTime || 0;
+      const bindSubs = cues => {
+        vidEl.removeEventListener('timeupdate', vidEl._subCb);
+        vidEl._subCb = () => {
+          const t = vidEl.currentTime || 0;
           const hit = cues.find(c => t >= c.start && t <= c.end);
           kmEl.textContent = hit ? hit.text : '';
         };
-        videoEl.addEventListener('timeupdate', videoEl._cueFn);
+        vidEl.addEventListener('timeupdate', vidEl._subCb);
       };
 
-      const saveFile = (url, name) => {
+      const triggerSave = (url, name) => {
         if (!url) return;
         const a = document.createElement('a');
-        a.href = url;
-        a.download = name;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
+        a.href = url; a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
       };
 
-      const selectItem = idx => {
+      const pickIdx = idx => {
         const it = items[idx];
         if (!it) return;
         titleEl.textContent = it.title;
-        videoEl.src = it.url;
+        vidEl.src = it.url;
         kmEl.textContent = '';
-        bindCues(it.cues || []);
-        railEl.querySelectorAll('.ep-pill').forEach((p, i) => p.classList.toggle('active', i === idx));
+        bindSubs(it.cues || []);
+        railEl.querySelectorAll('.num-sq').forEach((el, i) => el.classList.toggle('active', i === idx));
       };
 
-      const renderAll = () => {
-        countEl.textContent = `${items.length} ធាតុ`;
+      const redraw = () => {
+        cntEl.textContent = `${items.length} ធាតុ`;
         const pills = items.slice(0, 12).map((it, i) =>
-          `<div class="ep-pill ${it.status === 'processing' ? 'active' : ''}" data-i="${i}">${i + 1}</div>`
+          `<div class="num-sq ${it.status === 'processing' ? 'active' : ''}" data-i="${i}">${i + 1}</div>`
         ).join('');
-        railEl.innerHTML = `<div class="rail-icon">✦</div><div class="rail-icon">✂</div>` + pills;
-        railEl.querySelectorAll('.ep-pill').forEach(p => {
-          p.addEventListener('click', () => selectItem(Number(p.dataset.i)));
-        });
+        railEl.innerHTML = `<div class="tool-sq">✦</div><div class="tool-sq">✂</div>` + pills;
+        railEl.querySelectorAll('.num-sq').forEach(el => el.addEventListener('click', () => pickIdx(Number(el.dataset.i))));
 
         queueEl.innerHTML = '';
         items.forEach((it, i) => {
           const row = document.createElement('div');
-          row.className = 'q-row';
-          const tag = it.status === 'done' ? '✓ រួច' : (it.status === 'processing' ? 'កំពុងធ្វើ' : 'រង់ចាំ');
-          const subText = it.cues?.[0]?.text ? ` · ${it.cues[0].text}` : '';
-          row.innerHTML = `<div class="q-name">${i + 1}. ${it.title}${subText}</div><span>${tag}</span>`;
-          row.addEventListener('click', () => selectItem(i));
+          row.className = 'q-item';
+          const st = it.status === 'done' ? '✓ រួច' : (it.status === 'processing' ? 'កំពុងធ្វើ' : 'រង់ចាំ');
+          const sub = it.cues?.[0]?.text ? ` · ${it.cues[0].text}` : '';
+          row.innerHTML = `<div class="q-title">${i + 1}. ${it.title}${sub}</div><span>${st}</span>`;
+          row.addEventListener('click', () => pickIdx(i));
           queueEl.appendChild(row);
         });
       };
 
-      async function pollJob(statusUrl, prefix) {
+      async function waitJob(statusUrl, prefix) {
         while (true) {
           const r = await fetch(statusUrl);
           const d = await r.json();
@@ -802,7 +743,7 @@
           statusEl.textContent = `${prefix}: ${d.step || d.status} (${d.progress ?? 0}%)`;
           if (d.status === 'completed') return d;
           if (d.status === 'failed') throw new Error(d.error || 'ការងារបរាជ័យ');
-          await new Promise(r2 => setTimeout(r2, 1500));
+          await new Promise(res => setTimeout(res, 1500));
         }
       }
 
@@ -810,35 +751,26 @@
         const files = Array.from(inputEl.files || []);
         if (!files.length) return;
         items = files.map((f, i) => ({
-          file: f,
-          title: cleanTitle(f.name, i),
-          url: URL.createObjectURL(f),
-          status: 'pending',
-          cues: [],
-          _expanded: false
+          file: f, title: cleanTitle(f.name, i), url: URL.createObjectURL(f),
+          status: 'pending', cues: [], _expanded: false
         }));
-        renderAll();
-        selectItem(0);
-        startBtn.disabled = false;
+        redraw(); pickIdx(0); runBtn.disabled = false;
         statusEl.textContent = `បានបញ្ចូល ${items.length} វីដេអូ។ ចុចប៊ូតុងដើម្បីរត់អូតូម្តងមួយៗ។`;
       });
 
-      startBtn.addEventListener('click', async () => {
+      runBtn.addEventListener('click', async () => {
         if (busy || !items.length) return;
-        busy = true;
-        startBtn.disabled = true;
+        busy = true; runBtn.disabled = true;
         try {
           for (let i = 0; i < items.length; i++) {
             const it = items[i];
             if (it.status === 'done') continue;
-            it.status = 'processing';
-            renderAll();
-            selectItem(i);
+            it.status = 'processing'; redraw(); pickIdx(i);
 
             const fd = new FormData();
             fd.append('videos', it.file);
             fd.append('sourceLang', langEl.value);
-            fd.append('chunkSeconds', chunkRange.value);
+            fd.append('chunkSeconds', chunkSlide.value);
             const kv = keyEl?.value.trim();
             if (kv) fd.append('apiKeys', JSON.stringify([kv]));
 
@@ -846,13 +778,13 @@
             const sd = await sr.json();
             if (!sr.ok) throw new Error(sd.error || 'បរាជ័យចាប់ផ្តើម');
 
-            const job = await pollJob(sd.statusUrl, `[${i + 1}/${items.length}] ${it.title}`);
+            const job = await waitJob(sd.statusUrl, `[${i + 1}/${items.length}] ${it.title}`);
             const sub = job.subtitleFiles?.[0];
             let srtText = '';
             if (sub?.url) {
               srtText = await (await fetch(sub.url)).text();
               it.cues = parseSrt(srtText);
-              bindCues(it.cues);
+              bindSubs(it.cues);
             }
 
             if (Array.isArray(job.chunks) && job.chunks.length > 1 && !it._expanded) {
@@ -863,36 +795,31 @@
                 const blob = await (await fetch(ch.url)).blob();
                 const chFile = new File([blob], `${it.title}_part${ci + 1}.mp4`, { type: 'video/mp4' });
                 parts.push({
-                  file: chFile,
-                  title: `${it.title} — កង់ ${ci + 1}/${job.chunks.length}`,
-                  url: ch.url,
-                  status: 'pending',
-                  cues: it.cues,
-                  _expanded: true
+                  file: chFile, title: `${it.title} — កង់ ${ci + 1}/${job.chunks.length}`,
+                  url: ch.url, status: 'pending', cues: it.cues, _expanded: true
                 });
               }
               items.splice(i + 1, 0, ...parts);
-              renderAll();
+              redraw();
             }
 
             let outUrl = sub?.url || '';
             let outName = `${it.title}_khmer.srt`;
 
-            if (modeEl.value === 'mp4' && srtText) {
+            if (outTypeEl.value === 'mp4' && srtText) {
               statusEl.textContent = `[${i + 1}/${items.length}] កំពុងដុតព្រិល + អក្សរខ្មែរទៅជា MP4...`;
-              const br = blurEl.getBoundingClientRect();
-              const vr = videoEl.getBoundingClientRect();
-              const yRatio = vr.height > 0 ? Math.max(0.05, Math.min(0.9, (br.top - vr.top) / vr.height)) : 0.78;
-              const hRatio = vr.height > 0 ? Math.max(0.06, Math.min(0.4, br.height / vr.height)) : 0.16;
+              const br = blurEl.getBoundingClientRect(), vr = vidEl.getBoundingClientRect();
+              const yR = vr.height > 0 ? Math.max(0.05, Math.min(0.9, (br.top - vr.top) / vr.height)) : 0.78;
+              const hR = vr.height > 0 ? Math.max(0.06, Math.min(0.4, br.height / vr.height)) : 0.16;
 
               const bFd = new FormData();
               bFd.append('video', it.file);
               bFd.append('srt', new Blob([srtText], { type: 'text/plain;charset=utf-8' }), `${it.title}.srt`);
               bFd.append('title', it.title);
-              bFd.append('enableBlur', String((Number(blurRange.value) || 0) > 0));
-              bFd.append('blurYRatio', yRatio.toFixed(2));
-              bFd.append('blurHRatio', hRatio.toFixed(2));
-              bFd.append('blurSigma', String(Math.max(6, (Number(blurRange.value) || 11) * 2)));
+              bFd.append('enableBlur', String((Number(blurSlide.value) || 0) > 0));
+              bFd.append('blurYRatio', yR.toFixed(2));
+              bFd.append('blurHRatio', hR.toFixed(2));
+              bFd.append('blurSigma', String(Math.max(6, (Number(blurSlide.value) || 11) * 2)));
 
               const brRes = await fetch('/api/burn-srt', { method: 'POST', body: bFd });
               const brData = await brRes.json();
@@ -901,38 +828,34 @@
               outName = brData.fileName || `${it.title}_khmer.mp4`;
             }
 
-            it.status = 'done';
-            renderAll();
+            it.status = 'done'; redraw();
             if (outUrl) {
               statusEl.textContent = `កំពុងទាញយក "${outName}" ចូលទូរស័ព្ទ...`;
-              saveFile(outUrl, outName);
-              await new Promise(r2 => setTimeout(r2, 700));
+              triggerSave(outUrl, outName);
+              await new Promise(res => setTimeout(res, 700));
             }
           }
           statusEl.textContent = 'បញ្ចប់ទាំងអស់ដោយជោគជ័យ! ឯកសារត្រូវបានទាញយកចូលទូរស័ព្ទរួចរាល់។';
         } catch (e) {
           statusEl.textContent = `កំហុស៖ ${e.message}`;
         } finally {
-          busy = false;
-          startBtn.disabled = false;
+          busy = false; runBtn.disabled = false;
         }
       });
     }
 
-    initDeck({
-      input: 'svInput', video: 'svVideo', title: 'svTitle', blur: 'svBlur',
-      km: 'svKm', time: 'svTime', rail: 'svRail', blurRange: 'svBlurRange',
-      blurVal: 'svBlurVal', chunkRange: 'svChunkRange', chunkVal: 'svChunkVal',
-      mode: 'svMode', lang: 'svLang', key: 'svKey', start: 'svStart',
-      status: 'svStatus', queue: 'svQueue', count: 'svCount'
+    mountDeck({
+      input: 'svFile', vid: 'svVid', title: 'svTitle', blur: 'svBlur', km: 'svKm',
+      clock: 'svClock', rail: 'svRail', blurSlide: 'svBlurSlide', blurLbl: 'svBlurLbl',
+      chunkSlide: 'svChunkSlide', chunkLbl: 'svChunkLbl', outType: 'svOutType',
+      lang: 'svLang', key: 'svKey', run: 'svRun', status: 'svStatus', queue: 'svQueue', cnt: 'svCnt'
     });
 
-    initDeck({
-      input: 'ranInput', video: 'ranVideo', title: 'ranTitle', blur: 'ranBlur',
-      km: 'ranKm', time: 'ranTime', rail: 'ranRail', blurRange: 'ranBlurRange',
-      blurVal: 'ranBlurVal', chunkRange: 'ranChunkRange', chunkVal: 'ranChunkVal',
-      mode: 'ranMode', lang: 'ranLang', key: null, start: 'ranStart',
-      status: 'ranStatus', queue: 'ranQueue', count: 'ranCount'
+    mountDeck({
+      input: 'ranFile', vid: 'ranVid', title: 'ranTitle', blur: 'ranBlur', km: 'ranKm',
+      clock: 'ranClock', rail: 'ranRail', blurSlide: 'ranBlurSlide', blurLbl: 'ranBlurLbl',
+      chunkSlide: 'ranChunkSlide', chunkLbl: 'ranChunkLbl', outType: 'ranOutType',
+      lang: 'ranLang', key: null, run: 'ranRun', status: 'ranStatus', queue: 'ranQueue', cnt: 'ranCnt'
     });
   </script>
 </body>
