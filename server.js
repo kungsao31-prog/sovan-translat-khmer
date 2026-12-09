@@ -202,14 +202,18 @@ async function burnSubtitlesToMp4(inputMp4, srtFile, outputMp4, options = {}) {
 
 
 function parseSrtCues(text) {
-  return String(text || '').replace(/^\\uFEFF/, '').trim().split(/\\r?\\n\\r?\\n+/).map(block => {
-    const lines = block.split(/\\r?\\n/).map(x => x.trim()).filter(Boolean);
+  return String(text || '').replace(/^\uFEFF/, '').trim().split(/\r?\n\r?\n+/).map(block => {
+    const lines = block.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
     const time = lines.find(x => x.includes('-->'));
     if (!time) return null;
     const [a,b] = time.split('-->').map(x => x.trim());
-    const sec = value => { const m=value.match(/(\\d+):(\\d+):(\\d+)[,.](\\d+)/); return m ? +m[1]*3600 + +m[2]*60 + +m[3] + +m[4]/1000 : NaN; };
-    const start=sec(a), end=sec(b), cue=lines.slice(lines.indexOf(time)+1).join(' ').trim();
-    return Number.isFinite(start) && Number.isFinite(end) && cue ? {start,end,text:cue} : null;
+    const sec = value => {
+      const m = value.match(/(\d+):(\d+):(\d+)[,.](\d+)/);
+      return m ? +m[1]*3600 + +m[2]*60 + +m[3] + +m[4]/1000 : NaN;
+    };
+    const start = sec(a), end = sec(b);
+    const cue = lines.slice(lines.indexOf(time)+1).join(' ').trim();
+    return Number.isFinite(start) && Number.isFinite(end) && cue ? { start, end, text: cue } : null;
   }).filter(Boolean);
 }
 async function buildTimedKhmerVoice(srtPath, outMp3, gender='female') {
