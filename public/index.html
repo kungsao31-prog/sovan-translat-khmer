@@ -173,17 +173,19 @@
   </div>
   <div class="chat-box" id="videoSection" style="display:none;">
     <div>
-      <input type="file" id="videoFileInput" accept="video/*" style="display:none" onchange="handleVideoUpload(event)" />
-      <div class="upload-box" onclick="window.location.href='/video-editor.html'">
+      <input type="file" id="videoFileInput" accept="video/*" multiple style="display:none" onchange="handleVideoUpload(event)" />
+      <div class="upload-box" onclick="document.getElementById('videoFileInput').click()">
         <div style="font-size:36px;">📁</div>
-        <h3 style="color:#38bdf8; margin-top:8px;">បើក Video Studio ដើម្បីដាក់វីដេអូ និងកាត់ជាកង់ៗ</h3>
-        <p style="color:#94a3b8; font-size:12px; margin-top:4px;">ដាក់វីដេអូ → កាត់ជាកង់ៗ → បកប្រែ និងទាញយក</p>
+        <h3 style="color:#38bdf8; margin-top:8px;">ដាក់វីដេអូ MP4 មួយ ឬច្រើន</h3>
+        <p style="color:#94a3b8; font-size:12px; margin-top:4px;">កាត់ជាកង់ៗ ៤៥ វិនាទី → បកប្រែខ្មែរ → សំឡេងខ្មែរ → ទាញយក MP4</p>
       </div>
+      <div id="svVideoSelection" class="status">មិនទាន់បានជ្រើសរើសវីដេអូទេ។</div>
+      <button type="button" class="mic-btn" id="svStartVideoProcess" onclick="startSovanVideoProcess()" style="width:100%;margin-top:10px;">▶️ ចាប់ផ្តើមកាត់ និងបកប្រែទាំងអស់</button>
       <div class="progress-wrap" id="videoProgressWrap">
         <div id="videoStepText" style="font-size:13px; color:#38bdf8;">កំពុងរៀបចំ...</div>
         <div class="bar-bg"><div class="bar-fill" id="videoBarFill"></div></div>
       </div>
-      <a id="videoDownloadBtn" class="btn-download" download>⬇️ ទាញយកវីដេអូសំឡេងខ្មែរ</a>
+      <div id="svVideoResults" class="library-list"></div>
     </div>
   </div>
 </div>
@@ -502,8 +504,132 @@
     }
   }
 
-  async function handleVideoUpload(e) {
-    window.location.href = '/video-editor.html';
+  let sovanVideoFiles = [];
+  let sovanVideoBusy = false;
+
+  function sovanSetProgress(percent, message) {
+    const wrap = document.getElementById('videoProgressWrap');
+    const bar = document.getElementById('videoBarFill');
+    const label = document.getElementById('videoStepText');
+    if (wrap) wrap.style.display = 'block';
+    if (bar) bar.style.width = Math.max(0, Math.min(100, percent)) + '%';
+    if (label) label.textContent = message + ' · ' + Math.round(percent) + '%';
+  }
+
+  function sovanSrtTime(value) {
+    const ms = Math.max(0, Math.round((Number(value) || 0) * 1000));
+    const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000);
+    const s = Math.floor(ms % 60000 / 1000), x = ms % 1000;
+    return [h,m,s].map(v => String(v).padStart(2,'0')).join(':') + ',' + String(x).padStart(3,'0');
+  }
+
+  function handleVideoUpload(e) {
+    sovanVideoFiles = Array.from(e.target.files || []);
+    const total = sovanVideoFiles.reduce((n, f) => n + f.size, 0);
+    const box = document.getElementById('svVideoSelection');
+    const start = document.getElementById('svStartVideoProcess');
+    if (!sovanVideoFiles.length) {
+      box.textContent = 'មិនទាន់បានជ្រើសរើសវីដេអូទេ។';
+      start.disabled = true;
+      return;
+    }
+    const valid = sovanVideoFiles.length <= 20 && total <= 1024 * 1024 * 1024 &&
+      sovanVideoFiles.every(f => f.size <= 500 * 1024 * 1024);
+    box.textContent = sovanVideoFiles.map((f,i) => (i+1)+'. '+f.name+' · '+(f.size/1048576).toFixed(1)+' MB').join('\\n') +
+      '\\nសរុប '+sovanVideoFiles.length+' ឯកសារ · '+(total/1048576).toFixed(1)+' MB';
+    if (!valid) box.textContent += '\\n⚠️ កំណត់៖ មិនលើស ២០ ឯកសារ, សរុប ១ GB, មួយឯកសារមិនលើស ៥០០ MB។';
+    start.disabled = !valid;
+    document.getElementById('svVideoResults').innerHTML = '';
+  }
+
+  async function startSovanVideoProcess() {
+    if (sovanVideoBusy) return;
+    if (!sovanVideoFiles.length) { alert('សូមជ្រើសរើសវីដេអូជាមុនសិន។'); return; }
+    const totalBytes = sovanVideoFiles.reduce((n,f)=>n+f.size,0);
+    if (sovanVideoFiles.length > 20 || totalBytes > 1024*1024*1024 || sovanVideoFiles.some(f=>f.size>500*1024*1024)) {
+      alert('សូមកំណត់ត្រឹម ២០ វីដេអូ, សរុប ១ GB និងមួយឯកសារ ៥០០ MB។'); return;
+    }
+    sovanVideoBusy = true;
+    const button = document.getElementById('svStartVideoProcess');
+    button.disabled = true;
+    const results = document.getElementById('svVideoResults');
+    results.innerHTML = '';
+    try {
+      const form = new FormData();
+      sovanVideoFiles.forEach(file => form.append('videos', file, file.name));
+      form.append('sourceLang', selectedName || 'auto');
+      form.append('apiKeys', JSON.stringify(getKeysArray()));
+      const response = await fetch('/api/video/process', { method:'POST', body:form });
+      const started = await response.json().catch(()=>({}));
+      if (!response.ok || !started.id) throw new Error(started.error || 'មិនអាចចាប់ផ្តើមការងារបានទេ។');
+      sovanSetProgress(2, 'បានទទួលវីដេអូ · កំពុងកាត់ និងបកប្រែ');
+      let job = null;
+      const began = Date.now();
+      while (Date.now() - began < 12*60*60*1000) {
+        await new Promise(resolve=>setTimeout(resolve,4000));
+        const poll = await fetch('/api/status/'+encodeURIComponent(started.id), {cache:'no-store'});
+        job = await poll.json().catch(()=>({}));
+        if (!poll.ok) throw new Error(job.error || 'មិនអាចពិនិត្យស្ថានភាពបានទេ។');
+        const pct = Number(job.progress) || 0;
+        sovanSetProgress(pct, job.step || 'កំពុងដំណើរការ');
+        if (job.status === 'failed') throw new Error(job.error || 'ដំណើរការបរាជ័យ។');
+        if (job.status === 'completed') break;
+      }
+      if (!job || job.status !== 'completed') throw new Error('ការងារចំណាយពេលយូរពេក។');
+      const chunkList = Array.isArray(job.chunks) ? job.chunks : [];
+      const subtitleFiles = Array.isArray(job.subtitleFiles) ? job.subtitleFiles : [];
+      if (!chunkList.length) throw new Error('Backend មិនបានបង្កើតបញ្ជីកង់វីដេអូទេ។');
+      for (let index=0; index<chunkList.length; index++) {
+        const chunk = chunkList[index];
+        const card = document.createElement('div');
+        card.className = 'library-item';
+        card.innerHTML = '<div class="meta"><strong>កង់ទី '+(index+1)+' · '+String(chunk.file||'')+'</strong><small>'+sovanSrtTime(chunk.start)+' – '+sovanSrtTime(chunk.end)+'</small><small>កំពុងបង្កើត MP4 ខ្មែរ...</small></div>';
+        results.appendChild(card);
+        const source = await fetch(chunk.url);
+        if (!source.ok) throw new Error('ទាញយកកង់ដើមទី '+(index+1)+' មិនបាន។');
+        const videoBlob = await source.blob();
+        const subInfo = subtitleFiles.find(x=>x.file===chunk.file);
+        const cues = (subInfo && Array.isArray(subInfo.cues) ? subInfo.cues : [])
+          .filter(c=>Number(c.start)>=Number(chunk.start) && Number(c.start)<Number(chunk.end))
+          .map(c=>({start:Number(c.start)-Number(chunk.start),end:Math.min(Number(chunk.end),Number(c.end))-Number(chunk.start),text:String(c.text||'').trim()}))
+          .filter(c=>c.text && c.end>c.start);
+        const srtText = cues.map((c,i)=>(i+1)+'\\n'+sovanSrtTime(c.start)+' --> '+sovanSrtTime(c.end)+'\\n'+c.text).join('\\n\\n')+'\\n';
+        const srtBlob = new Blob(['\\uFEFF'+srtText],{type:'text/plain;charset=utf-8'});
+        const burnForm = new FormData();
+        burnForm.append('video',videoBlob,'chunk-'+(index+1)+'.mp4');
+        burnForm.append('srt',srtBlob,'chunk-'+(index+1)+'.srt');
+        burnForm.append('title',String(chunk.file||'').replace(/\\.[^.]+$/,''));
+        burnForm.append('enableBlur','true');
+        burnForm.append('voiceGender',document.getElementById('voiceSelect')?.value || 'female');
+        let dubbed = null, burnError = '';
+        try {
+          const burnResponse = await fetch('/api/burn-srt',{method:'POST',body:burnForm});
+          const burnData = await burnResponse.json().catch(()=>({}));
+          if (!burnResponse.ok || !burnData.url) throw new Error(burnData.error || 'មិនអាចបង្កើតសំឡេងខ្មែរបានទេ។');
+          dubbed = burnData.url;
+        } catch (error) { burnError = error.message; }
+        const meta = card.querySelector('.meta');
+        const links = document.createElement('div');
+        links.style.display='flex'; links.style.flexWrap='wrap'; links.style.gap='8px';
+        const addLink=(href,label)=>{const a=document.createElement('a');a.href=href;a.textContent=label;a.target='_blank';a.rel='noopener';a.style.color='#67f5d4';a.style.fontWeight='700';links.appendChild(a)};
+        addLink(chunk.url,'⬇ MP4 ដើម');
+        const srtLink = subtitleFiles.find(x=>x.file===chunk.file);
+        if (srtLink) addLink(srtLink.url,'⬇ SRT');
+        if (dubbed) addLink(dubbed,'⬇ MP4 ភាសាខ្មែរ + សំឡេង');
+        meta.appendChild(links);
+        const note=document.createElement('small');
+        note.textContent=dubbed?'✅ រួចរាល់ · បានដាក់អក្សរខ្មែរ និងសំឡេងខ្មែរ។':(burnError?'⚠️ '+burnError:'');
+        meta.appendChild(note);
+        sovanSetProgress(100*(index+1)/chunkList.length,'កំពុងបង្កើតសំឡេង និង MP4 ខ្មែរ · កង់ '+(index+1)+'/'+chunkList.length);
+      }
+      sovanSetProgress(100,'រួចរាល់ · បានបង្កើត '+chunkList.length+' កង់');
+    } catch (error) {
+      const status=document.getElementById('svVideoSelection');
+      status.textContent += '\\n❌ '+error.message;
+    } finally {
+      sovanVideoBusy=false;
+      button.disabled=false;
+    }
   }
 </script>
 </body>
