@@ -200,6 +200,39 @@ async function burnSubtitlesToMp4(inputMp4, srtFile, outputMp4, options = {}) {
   );
 }
 
+
+function parseSrtCues(text) {
+  return String(text || '').replace(/^\\uFEFF/, '').trim().split(/\\r?\\n\\r?\\n+/).map(block => {
+    const lines = block.split(/\\r?\\n/).map(x => x.trim()).filter(Boolean);
+    const time = lines.find(x => x.includes('-->'));
+    if (!time) return null;
+    const [a,b] = time.split('-->').map(x => x.trim());
+    const sec = value => { const m=value.match(/(\\d+):(\\d+):(\\d+)[,.](\\d+)/); return m ? +m[1]*3600 + +m[2]*60 + +m[3] + +m[4]/1000 : NaN; };
+    const start=sec(a), end=sec(b), cue=lines.slice(lines.indexOf(time)+1).join(' ').trim();
+    return Number.isFinite(start) && Number.isFinite(end) && cue ? {start,end,text:cue} : null;
+  }).filter(Boolean);
+}
+async function buildTimedKhmerVoice(srtPath, outMp3, gender='female') {
+  const cues=parseSrtCues(fs.readFileSync(srtPath,'utf8'));
+  if (!cues.length) throw new Error('មិនមានអត្ថបទខ្មែរសម្រាប់បង្កើតសំឡេង');
+  const dir=path.join(path.dirname(outMp3),'tts_parts');
+  fs.mkdirSync(dir,{recursive:true});
+  const inputs=[], filters=[];
+  for (let i=0;i<cues.length;i++) {
+    const cue=cues[i], file=path.join(dir,'voice_'+i+'.mp3');
+    await synthKhmerVoice(cue.text,file,gender);
+    inputs.push(file);
+    filters.push('['+(i+1)+':a]adelay='+Math.max(0,Math.round(cue.start*1000))+':all=1,volume=1[a'+i+']');
+  }
+  filters.push(inputs.map((_,i)=>'[a'+i+']').join('')+'amix=inputs='+inputs.length+':duration=longest:normalize=0[aout]');
+  const args=['-y'];
+  for (const file of inputs) args.push('-i',file);
+  args.push('-filter_complex',filters.join(';'),'-map','[aout]','-c:a','aac','-b:a','128k','-ar','48000',outMp3);
+  await run(ffmpeg,args,600000);
+  fs.rmSync(dir,{recursive:true,force:true});
+  return outMp3;
+}
+
 async function synthKhmerVoice(text, outMp3, gender = 'female') {
   if (!MsEdgeTTS || !OUTPUT_FORMAT) {
     throw new Error('សូមដំឡើង msedge-tts ជាមុនសិន (npm i msedge-tts)');
@@ -267,7 +300,12 @@ app.post('/api/burn-srt', mediaUpload.fields([{ name: 'video', maxCount: 1 }, { 
       blurHRatio: req.body?.blurHRatio,
       blurSigma: req.body?.blurSigma
     });
-    res.json({ ok: true, id: jobId, fileName: outName, url: '/downloads/' + jobId + '/' + outName });
+    const voicePath = path.join(outDir, 'khmer_voice.aac');
+    await buildTimedKhmerVoice(srtFile.path, voicePath, req.body?.voiceGender === 'male' ? 'male' : 'female');
+    const dubbedPath = path.join(outDir, 'dubbed_' + outName);
+    await run(ffmpeg, ['-y','-i',outPath,'-i',voicePath,'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','128k','-movflags','+faststart',dubbedPath], 600000);
+    fs.renameSync(dubbedPath,outPath);
+    res.json({ ok: true, id: jobId, fileName: outName, url: '/downloads/' + jobId + '/' + outName, dubbed: true });
   } catch (e) {
     res.status(500).json({ error: e.message });
   } finally {
