@@ -1082,35 +1082,79 @@
     }
 
     startBtn.addEventListener("click", async () => {
-      if (!svtVideoFile) {
-        alert("សូមជ្រើសរើសវីដេអូជាមុនសិន!");
-        return;
-      }
-
+      if (!svtVideoFile) { alert("សូមជ្រើសរើសវីដេអូជាមុនសិន!"); return; }
+      if (startBtn.disabled) return;
       startBtn.disabled = true;
-      document.getElementById("svtProgressBox").classList.add("svt-visible");
-
-      const formData = new FormData();
-      formData.append("video", svtVideoFile);
-      formData.append("voice_mode", svtVoiceMode);
-      formData.append("selected_voice_id", svtVoicePresets[svtVoiceIdx].id);
-      formData.append("merge_quality", svtQuality);
-      formData.append("use_sensevoice", "true");
-
-      // កែ URL ខាងក្រោមទៅតាម Endpoint Backend របស់អ្នក ប្រសិនបើមានរួចហើយ
-      // const res = await fetch("/api/translate-video", { method: "POST", body: formData });
-
-      setSvtProgress(25, "svtStep1", "កំពុងទាញអត្ថបទដោយ SenseVoice...");
-      await new Promise((r) => setTimeout(r, 700));
-      setSvtProgress(55, "svtStep2", "កំពុងបកប្រែ និងចាប់ភេទតួអង្គ...");
-      await new Promise((r) => setTimeout(r, 700));
-      setSvtProgress(80, "svtStep3", "កំពុងបង្កើតសំឡេងដាប់ភាសាខ្មែរ...");
-      await new Promise((r) => setTimeout(r, 700));
-      setSvtProgress(100, "svtStep4", `រួចរាល់! Merge Quality: ${svtQuality}`);
-
-      startBtn.disabled = false;
-      startBtn.textContent = "▶ ចាប់ផ្តើមបកប្រែ & Merge វីដេអូ";
-    });
+      startBtn.textContent = "⏳ កំពុងផ្ញើវីដេអូ...";
+      const box = document.getElementById("svtProgressBox");
+      const fill = document.getElementById("svtProgressFill");
+      const status = document.getElementById("svtStatusText");
+      box.classList.add("svt-visible");
+      document.querySelectorAll(".svt-progress-steps span").forEach(x => x.classList.remove("svt-done"));
+      fill.style.width = "3%";
+      status.textContent = "កំពុងផ្ញើវីដេអូទៅ Server...";
+      let poller = null;
+      try {
+        const formData = new FormData();
+        formData.append("videos", svtVideoFile, svtVideoFile.name);
+        formData.append("sourceLang", "auto");
+        const response = await fetch("/api/video/process", { method: "POST", body: formData });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.id) throw new Error(data.error || "Server មិនអាចទទួលវីដេអូបាន");
+        status.textContent = "បានទទួលវីដេអូ។ កំពុងកាត់ជាកង់ និងបកប្រែ...";
+        fill.style.width = "8%";
+        const poll = async () => {
+          const r = await fetch("/api/status/" + encodeURIComponent(data.id), { cache: "no-store" });
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(j.error || "ពិនិត្យស្ថានភាពការងារមិនបាន");
+          fill.style.width = Math.max(8, Math.min(100, Number(j.progress) || 0)) + "%";
+          status.textContent = (j.step || "កំពុងដំណើរការ") + (j.error ? " · " + j.error : "");
+          ["svtStep1","svtStep2","svtStep3","svtStep4"].forEach((id, i) => {
+            if ((Number(j.progress)||0) >= [20,45,70,95][i]) document.getElementById(id).classList.add("svt-done");
+          });
+          if (j.status === "failed") throw new Error(j.error || "ការបកប្រែបរាជ័យ");
+          if (j.status === "completed") {
+            if (poller) clearInterval(poller);
+            fill.style.width = "100%";
+            status.textContent = "រួចរាល់! បានបង្កើត " + (j.chunks?.length || 0) + " កង់ និង " + (j.cues || 0) + " ប្រយោគខ្មែរ។";
+            const old = document.getElementById("svtRealResults");
+            if (old) old.remove();
+            const results = document.createElement("div");
+            results.id = "svtRealResults";
+            results.className = "svt-section-box";
+            results.innerHTML = '<strong style="color:#34d399">📥 ទាញយកលទ្ធផល</strong><div style="font-size:12px;color:#94a3b8;margin:6px 0">MP4 កង់ៗ និងឯកសារ SRT ភាសាខ្មែរ</div>';
+            (j.chunks || []).forEach((item, index) => {
+              const a = document.createElement("a");
+              a.href = item.url; a.textContent = "⬇ ទាញយក MP4 កង់ " + (index + 1) + " (" + item.start + "–" + item.end + "s)";
+              a.download = item.name; a.style.cssText = "display:block;color:#7dd3fc;padding:8px 0;border-top:1px solid #334155;font-size:13px";
+              results.appendChild(a);
+            });
+            (j.subtitleFiles || []).forEach(item => {
+              const a = document.createElement("a");
+              a.href = item.url; a.textContent = "⬇ ទាញយក Khmer SRT (" + item.cues + " ឃ្លា)";
+              a.download = ""; a.style.cssText = "display:block;color:#6ee7b7;padding:8px 0;border-top:1px solid #334155;font-size:13px";
+              results.appendChild(a);
+            });
+            box.after(results);
+            startBtn.disabled = false;
+            startBtn.textContent = "▶ ដំណើរការវីដេអូម្ដងទៀត";
+            return true;
+          }
+          return false;
+        };
+        await poll();
+        if (!startBtn.disabled) return;
+        poller = setInterval(() => poll().catch(err => {
+          clearInterval(poller); poller = null;
+          status.textContent = "បរាជ័យ៖ " + err.message;
+          startBtn.disabled = false; startBtn.textContent = "▶ សាកល្បងម្ដងទៀត";
+        }), 2500);
+      } catch (error) {
+        status.textContent = "បរាជ័យ៖ " + (error.message || error);
+        startBtn.disabled = false;
+        startBtn.textContent = "▶ សាកល្បងម្ដងទៀត";
+      }
+    });;
   })();
 </script>
 <!-- ===== End Sovan Translate: Video Dubbing Modal ===== -->
