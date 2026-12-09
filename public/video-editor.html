@@ -773,6 +773,11 @@
             fd.append('chunkSeconds', chunkSlide.value);
             const kv = keyEl?.value.trim();
             if (kv) fd.append('apiKeys', JSON.stringify([kv]));
+            else {
+              const saved = JSON.parse(localStorage.getItem('sovan_key_slots') || '[]');
+              const active = Array.isArray(saved) ? saved.filter(x => x && x.enabled && x.key).map(x => x.key) : [];
+              if (active.length) fd.append('apiKeys', JSON.stringify(active));
+            }
 
             const sr = await fetch('/api/video/process', { method: 'POST', body: fd });
             const sd = await sr.json();
@@ -806,7 +811,7 @@
             let outUrl = sub?.url || '';
             let outName = `${it.title}_khmer.srt`;
 
-            if (outTypeEl.value === 'mp4' && srtText) {
+            if (outTypeEl.value === 'mp4' && srtText && (!Array.isArray(job.chunks) || job.chunks.length <= 1)) {
               statusEl.textContent = `[${i + 1}/${items.length}] កំពុងដុតព្រិល + អក្សរខ្មែរទៅជា MP4...`;
               const br = blurEl.getBoundingClientRect(), vr = vidEl.getBoundingClientRect();
               const yR = vr.height > 0 ? Math.max(0.05, Math.min(0.9, (br.top - vr.top) / vr.height)) : 0.78;
@@ -816,6 +821,7 @@
               bFd.append('video', it.file);
               bFd.append('srt', new Blob([srtText], { type: 'text/plain;charset=utf-8' }), `${it.title}.srt`);
               bFd.append('title', it.title);
+              bFd.append('voiceGender', localStorage.getItem('sovan_video_voice') || 'female');
               bFd.append('enableBlur', String((Number(blurSlide.value) || 0) > 0));
               bFd.append('blurYRatio', yR.toFixed(2));
               bFd.append('blurHRatio', hR.toFixed(2));
