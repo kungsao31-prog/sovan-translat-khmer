@@ -393,12 +393,18 @@ app.post('/api/burn-srt', mediaUpload.fields([{ name: 'video', maxCount: 1 }, { 
       blurHRatio: req.body?.blurHRatio,
       blurSigma: req.body?.blurSigma
     });
-    const voicePath = path.join(outDir, 'khmer_voice.aac');
-    await buildTimedKhmerVoice((voiceSrtFile?.path || srtFile.path), voicePath, req.body?.voiceGender === 'male' ? 'male' : 'female');
-    const dubbedPath = path.join(outDir, 'dubbed_' + outName);
-    await run(ffmpeg, ['-y','-i',outPath,'-i',voicePath,'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','128k','-movflags','+faststart',dubbedPath], 600000);
-    fs.renameSync(dubbedPath,outPath);
-    res.json({ ok: true, id: jobId, fileName: outName, url: '/downloads/' + jobId + '/' + outName, dubbed: true });
+    const voiceSourcePath = voiceSrtFile?.path || srtFile.path;
+    const speechCues = parseSrtCues(fs.readFileSync(voiceSourcePath, 'utf8'));
+    let dubbed = false;
+    if (speechCues.length) {
+      const voicePath = path.join(outDir, 'khmer_voice.aac');
+      await buildTimedKhmerVoice(voiceSourcePath, voicePath, req.body?.voiceGender === 'male' ? 'male' : 'female');
+      const dubbedPath = path.join(outDir, 'dubbed_' + outName);
+      await run(ffmpeg, ['-y','-i',outPath,'-i',voicePath,'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','128k','-movflags','+faststart',dubbedPath], 600000);
+      fs.renameSync(dubbedPath,outPath);
+      dubbed = true;
+    }
+    res.json({ ok: true, id: jobId, fileName: outName, url: '/downloads/' + jobId + '/' + outName, dubbed, speechCues: speechCues.length });
   } catch (e) {
     res.status(500).json({ error: e.message });
   } finally {
