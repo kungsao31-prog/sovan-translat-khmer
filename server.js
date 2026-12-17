@@ -78,6 +78,44 @@ async function duration(file) {
   return val;
 }
 
+
+function parseGeminiArray(raw) {
+  let cleaned = String(raw || '').replace(/^\uFEFF/, '').replace(/\`\`\`json/gi, '').replace(/\`\`\`/g, '').trim();
+  const first = cleaned.indexOf('['), last = cleaned.lastIndexOf(']');
+  if (first >= 0 && last > first) cleaned = cleaned.slice(first, last + 1);
+  try {
+    const parsed = JSON.parse(cleaned);
+    if (Array.isArray(parsed)) return parsed;
+    if (Array.isArray(parsed?.items)) return parsed.items;
+    if (Array.isArray(parsed?.cues)) return parsed.cues;
+    return [];
+  } catch (error) {
+    const recovered = [];
+    let depth = 0, inString = false, escaped = false, start = -1;
+    for (let i = 0; i < cleaned.length; i++) {
+      const ch = cleaned[i];
+      if (inString) {
+        if (escaped) escaped = false;
+        else if (ch === '\\') escaped = true;
+        else if (ch === '"') inString = false;
+        continue;
+      }
+      if (ch === '"') { inString = true; continue; }
+      if (ch === '{') { if (depth === 0) start = i; depth++; }
+      else if (ch === '}') {
+        depth--;
+        if (depth === 0 && start >= 0) {
+          const candidate = cleaned.slice(start, i + 1).replace(/,\s*([}\]])/g, '$1');
+          try { recovered.push(JSON.parse(candidate)); } catch {}
+          start = -1;
+        }
+      }
+    }
+    if (recovered.length) return recovered;
+    throw new Error('Gemini បានផ្ញើ JSON មិនត្រឹមត្រូវ៖ ' + error.message);
+  }
+}
+
 async function geminiAudio(mp3, keys, lang) {
   const b64 = fs.readFileSync(mp3).toString('base64');
   const prompt = 'Listen to this audio. Transcribe the spoken dialogue and translate it naturally into Khmer. Return ONLY valid JSON array. Each item: {"start":number,"end":number,"source":"original words","km":"complete Khmer translation"}. Times are seconds relative to this audio clip. Preserve all Khmer Unicode vowel marks and subscripts. Source language: ' + lang + '. If no speech, return [].';
@@ -106,8 +144,8 @@ async function geminiAudio(mp3, keys, lang) {
             throw e;
           }
           const raw = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '[]';
-          const arr = JSON.parse(raw.replace(/```json|```/g, '').trim());
-          return Array.isArray(arr) ? arr : [];
+          const arr = parseGeminiArray(raw);
+          return arr;
         } catch (e) {
           lastError = e;
           const transient = [408, 429, 500, 502, 503, 504].includes(e.status) || /high demand|overload|temporarily unavailable|timeout|fetch failed/i.test(e.message);
@@ -121,6 +159,56 @@ async function geminiAudio(mp3, keys, lang) {
     }
   }
   throw lastError || new Error('Gemini model មិនអាចដំណើរការបាន');
+}
+
+
+async function geminiScreenText(frames, keys, lang) {
+  if (!frames.length) return [];
+  const parts = [{
+    text: 'Read visible on-screen text in these sampled video frames. Translate readable non-Khmer captions, dialogue, and titles into natural Khmer. Do not transcribe spoken audio. Each image is preceded by FRAME_TIMESTAMP_SECONDS. Return ONLY a JSON array of {"start":number,"end":number,"source":"original text","km":"Khmer translation"}. Use the timestamp for each frame; end should be about 2 seconds later. Times are relative to this video clip. Source language: ' + lang + '.'
+  }];
+  for (const frame of frames) {
+    parts.push({ text: 'FRAME_TIMESTAMP_SECONDS=' + frame.time.toFixed(2) });
+    parts.push({ inline_data: { mime_type: 'image/jpeg', data: fs.readFileSync(frame.path).toString('base64') } });
+  }
+  const models = (process.env.GEMINI_VISION_MODELS || 'gemini-2.5-flash,gemini-2.0-flash')
+    .split(',').map(x => x.trim()).filter(Boolean);
+  let lastError;
+  for (const model of models) {
+    for (const key of keys) {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key), {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0.1, responseMimeType: 'application/json' } })
+          });
+          const data = await response.json();
+          if (!response.ok) {
+            const e = new Error(data?.error?.message || 'Gemini Vision HTTP ' + response.status);
+            e.status = response.status;
+            throw e;
+          }
+          const raw = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '[]';
+          return parseGeminiArray(raw).map(c => ({
+            start: Math.max(0, Number(c.start) || 0),
+            end: Math.max((Number(c.start) || 0) + 0.5, Number(c.end) || (Number(c.start) || 0) + 2),
+            source: String(c.source || ''),
+            km: String(c.km || '').trim()
+          })).filter(c => c.km);
+        } catch (e) {
+          lastError = e;
+          const transient = [408, 429, 500, 502, 503, 504].includes(e.status) || /high demand|overload|temporarily unavailable|timeout|fetch failed/i.test(e.message);
+          if (transient && attempt < 2) {
+            await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, attempt)));
+            continue;
+          }
+          break;
+        }
+      }
+    }
+  }
+  throw lastError || new Error('Gemini Vision មិនអាចស្គាល់អក្សរលើវីដេអូបាន');
 }
 
 function srtTime(n) {
@@ -280,9 +368,10 @@ app.get('/api/status/:id', (q, res) => {
   res.json(j);
 });
 
-app.post('/api/burn-srt', mediaUpload.fields([{ name: 'video', maxCount: 1 }, { name: 'srt', maxCount: 1 }]), async (req, res) => {
+app.post('/api/burn-srt', mediaUpload.fields([{ name: 'video', maxCount: 1 }, { name: 'srt', maxCount: 1 }, { name: 'voiceSrt', maxCount: 1 }]), async (req, res) => {
   const videoFile = req.files?.video?.[0];
   const srtFile = req.files?.srt?.[0];
+  const voiceSrtFile = req.files?.voiceSrt?.[0];
   if (!videoFile || !srtFile) {
     for (const group of Object.values(req.files || {})) {
       for (const f of group) fs.rmSync(f.path, { force: true });
@@ -304,17 +393,24 @@ app.post('/api/burn-srt', mediaUpload.fields([{ name: 'video', maxCount: 1 }, { 
       blurHRatio: req.body?.blurHRatio,
       blurSigma: req.body?.blurSigma
     });
-    const voicePath = path.join(outDir, 'khmer_voice.aac');
-    await buildTimedKhmerVoice(srtFile.path, voicePath, req.body?.voiceGender === 'male' ? 'male' : 'female');
-    const dubbedPath = path.join(outDir, 'dubbed_' + outName);
-    await run(ffmpeg, ['-y','-i',outPath,'-i',voicePath,'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','128k','-movflags','+faststart',dubbedPath], 600000);
-    fs.renameSync(dubbedPath,outPath);
-    res.json({ ok: true, id: jobId, fileName: outName, url: '/downloads/' + jobId + '/' + outName, dubbed: true });
+    const voiceSourcePath = voiceSrtFile?.path || srtFile.path;
+    const speechCues = parseSrtCues(fs.readFileSync(voiceSourcePath, 'utf8'));
+    let dubbed = false;
+    if (speechCues.length) {
+      const voicePath = path.join(outDir, 'khmer_voice.aac');
+      await buildTimedKhmerVoice(voiceSourcePath, voicePath, req.body?.voiceGender === 'male' ? 'male' : 'female');
+      const dubbedPath = path.join(outDir, 'dubbed_' + outName);
+      await run(ffmpeg, ['-y','-i',outPath,'-i',voicePath,'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','128k','-movflags','+faststart',dubbedPath], 600000);
+      fs.renameSync(dubbedPath,outPath);
+      dubbed = true;
+    }
+    res.json({ ok: true, id: jobId, fileName: outName, url: '/downloads/' + jobId + '/' + outName, dubbed, speechCues: speechCues.length });
   } catch (e) {
     res.status(500).json({ error: e.message });
   } finally {
     fs.rmSync(videoFile.path, { force: true });
     fs.rmSync(srtFile.path, { force: true });
+    if (voiceSrtFile?.path) fs.rmSync(voiceSrtFile.path, { force: true });
   }
 });
 
@@ -355,7 +451,7 @@ app.post('/api/video/process', upload.array('videos', Number(process.env.MAX_FIL
       }
       let n = 0;
       for (let fi = 0; fi < req.files.length; fi++) {
-        const file = req.files[fi], d = await duration(file.path), name = path.parse(file.originalname).name.replace(/[^\p{L}\p{N}_-]/gu, '_'), fileCues = [];
+        const file = req.files[fi], d = await duration(file.path), name = path.parse(file.originalname).name.replace(/[^\p{L}\p{N}_-]/gu, '_'), fileCues = [], screenCues = [];
         for (let start = 0; start < d; start += CHUNK) {
           n++;
           const len = Math.min(CHUNK, d - start), mp3 = path.join(WORK, id + '_' + n + '.mp3');
@@ -376,13 +472,48 @@ app.post('/api/video/process', upload.array('videos', Number(process.env.MAX_FIL
           } finally {
             fs.rmSync(mp3, { force: true });
           }
+
+          // OCR and translate visible text separately from spoken dialogue.
+          const frameDir = path.join(WORK, id + '_frames_' + n);
+          fs.mkdirSync(frameDir, { recursive: true });
+          try {
+            await run(ffmpeg, ['-y', '-ss', String(start), '-i', file.path, '-t', String(len), '-vf', 'fps=0.5,scale=960:-1', '-q:v', '4', path.join(frameDir, 'frame_%04d.jpg')], 120000);
+            const names = fs.readdirSync(frameDir).filter(x => /^frame_\d+\.jpg$/i.test(x)).sort();
+            const frames = names.map((fileName, index) => ({ path: path.join(frameDir, fileName), time: Math.min(Math.max(0, len - 0.1), index * 2) }));
+            for (let fi2 = 0; fi2 < frames.length; fi2 += 8) {
+              const visualCues = await geminiScreenText(frames.slice(fi2, fi2 + 8), apiKeys, lang);
+              for (const c of visualCues) {
+                const st = Math.max(0, Math.min(len, Number(c.start) || 0));
+                const en = Math.max(st + 0.5, Math.min(len, Number(c.end) || st + 2));
+                if (c.km) screenCues.push({ start: start + st, end: start + en, text: String(c.km).trim() });
+              }
+            }
+          } finally {
+            fs.rmSync(frameDir, { recursive: true, force: true });
+          }
           done++;
           jobs.set(id, { ...jobs.get(id), progress: Math.round(done / total * 100), step: 'បានបកប្រែ ' + done + '/' + total + ' កង់' });
         }
         fileCues.sort((a, b) => a.start - b.start);
-        const srtName = name + '_khmer.srt', srtPath = path.join(dir, srtName);
-        saveSrt(fileCues, srtPath);
-        subtitleFiles.push({ file: file.originalname, url: '/downloads/' + id + '/' + srtName, cues: fileCues.length });
+        screenCues.sort((a, b) => a.start - b.start);
+        const speechName = name + '_speech_khmer.srt';
+        const screenName = name + '_screen_khmer.srt';
+        const srtName = name + '_khmer.srt';
+        const speechPath = path.join(dir, speechName);
+        const screenPath = path.join(dir, screenName);
+        const srtPath = path.join(dir, srtName);
+        saveSrt(fileCues, speechPath);
+        saveSrt(screenCues, screenPath);
+        saveSrt([...fileCues, ...screenCues].sort((a, b) => a.start - b.start), srtPath);
+        subtitleFiles.push({
+          file: file.originalname,
+          url: '/downloads/' + id + '/' + srtName,
+          speechUrl: '/downloads/' + id + '/' + speechName,
+          screenUrl: '/downloads/' + id + '/' + screenName,
+          cues: fileCues.length + screenCues.length,
+          speechCues: fileCues.length,
+          screenCues: screenCues.length
+        });
       }
       jobs.set(id, {
         ...jobs.get(id),
